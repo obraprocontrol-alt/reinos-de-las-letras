@@ -321,7 +321,7 @@ export function dibujar(x,z,dx,dz,t){
   const paso=Math.sin(fase)*intensidad
   const respiracion=Math.sin(t*.0028)*(1-intensidad)
   const cuerpo=heroe.grupo
-  cuerpo.position.set(x,y+.055*Math.abs(paso),z)
+  cuerpo.position.set(x,y,z)
   cuerpo.scale.y=1+.012*respiracion
   cuerpo.rotation.x=-.09*intensidad*Number(heroe.corriendo)
   suelo.position.set(x,y+.035,z)

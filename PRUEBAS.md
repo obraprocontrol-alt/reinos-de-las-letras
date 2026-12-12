@@ -291,3 +291,7 @@ El recorrido visual de las seis zonas terminó sin errores de página. En `camar
 ## Joystick táctil en teléfono
 
 Con JUEGO apuntando a aventura3d.html, ejecutar `python pruebas/joystick.py`. En Chromium con eventos táctiles, empujar 32 px hacia arriba y 7 px al lado producía una componente lateral de 0,214. Tras el ajuste se obtiene 0 y avance completo. Se comprobaron 64 combinaciones en 390 × 844 y 844 × 390, con cuatro orientaciones de cámara, reposo, liberación, ejes y diagonal. La prueba lee la salida de movimiento antes de renderizar. Falta comprobar el tacto en un teléfono físico.
+
+## Continuidad del vestuario
+
+`pruebas/vestuario.py` completó 80 comprobaciones en Chromium con pantalla simulada de 390 × 844. Para cada personaje y capa roja o azul se recorrieron las seis zonas, diez interiores y los cuatro reinos mediante cambios de escena. Se verificó que quedara visible una sola capa del jugador, que conservara su identidad y color y que el avatar siguiera la posición del jugador incluso en las torres.
