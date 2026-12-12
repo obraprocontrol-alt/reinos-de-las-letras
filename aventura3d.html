@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="aventura/estilo.css">
 <body>
 <header>
- <section><small>◆ &nbsp; REINOS DE LAS LETRAS</small><strong>Bosque del Alba</strong></section>
+ <button id="mapa"><small>◆ REINOS · MAPA</small><strong>Bosque del Alba</strong></button>
  <button id="perfil" aria-label="Personaje y recompensas"><i></i> <span id="saldo">500</span></button>
  <button id="ajustes" aria-label="Ajustes">⚙</button>
 </header>
@@ -16,7 +16,7 @@
  <div id="pad" aria-label="Arrastra para caminar"><b></b></div>
  <div id="acciones"><button id="usar">Interactuar</button><button id="correr" aria-pressed="false">Correr</button></div>
 </footer>
-<aside>WASD o flechas · Mayús para correr · E para interactuar</aside>
+<aside>WASD o flechas · M para mapa · Mayús para correr · E para interactuar</aside>
 <dialog aria-labelledby="titulo"><button id="cerrar" aria-label="Cerrar">×</button><h2 id="titulo"></h2><main></main></dialog>
 <script type="module">
 import('./aventura/juego.js').catch(error=>{

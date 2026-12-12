@@ -1,11 +1,13 @@
-import {dibujar,heroe} from './bosque.js'
+import {regiones} from './regiones.js'
+import {ambiente,iniciar,efecto} from './audio.js'
+import {dibujar,heroe,cambiar} from './bosque.js'
 import {letras,reto,hablar} from './letras.js'
 
 const $=id=>document.getElementById(id)
 const modal=document.querySelector('dialog'), panel=document.querySelector('main')
 const clave='reinos-3d-pruebas-v1'
-const inicial={saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
-let jugador={...inicial}
+const inicial={sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
+let jugador=JSON.parse(JSON.stringify(inicial))
 try{Object.assign(jugador,JSON.parse(localStorage.getItem(clave)))}catch{}
 function guardar(){
   $('saldo').textContent=jugador.saldo
@@ -33,15 +35,18 @@ $('cerrar').onclick=()=>modal.close()
 modal.onclose=()=>window.speechSynthesis?.cancel()
 $('ajustes').onclick=()=>{
   abrir('Ajustes',`
+   <label><input type="checkbox" id="sonido"> Música y efectos</label>
    <label>Velocidad de voz <input id="ritmo" type="range" min=".5" max="1.25" step=".05" value="${jugador.ritmo}"></label>
    <label><input type="checkbox" id="alto"> Alto contraste</label>
    <label><input type="checkbox" id="espacio"> Más espacio entre letras</label>
    <p>Arrastra el círculo para caminar. Pulsa Correr para cambiar de velocidad.</p>
    <button id="reset">Reiniciar progreso</button>`)
   $('ritmo').oninput=e=>{jugador.ritmo=Number(e.target.value);guardar()}
-  for(const id of ['alto','espacio']){
+  for(const id of ['alto','espacio','sonido']){
     $(id).checked=jugador[id]
-    $(id).onchange=e=>{jugador[id]=e.target.checked;guardar()}
+    $(id).onchange=e=>{jugador[id]=e.target.checked
+      guardar()
+      if(id==='sonido'){ambiente(region,jugador.sonido);iniciar()}}
   }
   $('reset').onclick=()=>{
     if(confirm('¿Borrar solo el progreso de la aventura 3D?')){
@@ -66,43 +71,111 @@ $('perfil').onclick=()=>{
     modal.close()
   }
 }
-function ejercicio(practica,i,puntos=0){
-  const q=reto(i%27)
-  abrir(practica?'Campamento':'El guardián',`
-  ${practica?'<label>Practicar letra <select id="elegir">'+letras.map(({letra},n)=>`<option value="${n}" ${n===i?'selected':''}>${letra}</option>`).join('')+'</select></label>':`Aciertos · ${puntos} de 3`}
-  <p>¿Con qué letra empieza esta palabra?</p>
+let indice=0, region=regiones[0]
+const nombre=document.querySelector('#mapa strong')
+function viajar(n){
+  indice=n
+  region=regiones[n]
+  nombre.textContent=region.nombre
+  document.title='Reinos de las Letras · '+region.nombre
+  cambiar(n)
+  ambiente(region,jugador.sonido)
+  x=0
+  z=6
+  parar()
+  modal.close()
+}
+viajar(0)
+addEventListener('pointerdown',iniciar)
+addEventListener('keydown',iniciar)
+function mapa(){
+  abrir('Viaje libre',`
+    <p>Elige un destino. El viaje es gratis.</p>
+    ${regiones.map((r,n)=>`<button class="destino" ${n===indice?'disabled':''}>
+      <em>${['🌲','☀️','❄️','🌙'][n]}</em>
+      <div>${r.nombre}<span>${r.tema} · ${n===indice?'Estás aquí':jugador.victorias[n]?'Jefe vencido':'Viajar'}</span></div>
+    </button>`).join('')}
+    <p>Campamento a la izquierda. Cofre y monstruo a la derecha. Cruza el puente para encontrar al guardián, el portal y el jefe.</p>`)
+  panel.querySelectorAll('.destino').forEach((b,n)=>b.onclick=()=>{
+    viajar(n)
+    efecto('viaje')
+  })
+}
+$('mapa').onclick=mapa
+
+function tesoro(){
+  const nuevo=!jugador.cofres[indice]
+  if(nuevo){
+    jugador.cofres[indice]=true
+    jugador.saldo+=50
+    guardar()
+    efecto('premio')
+  }
+  abrir('Cofre del camino',nuevo?'¡Encontraste 50 monedas!':'Ya recogiste este tesoro.')
+}
+
+function ejercicio(tipo,i,puntos=0){
+  const practica=tipo==='Practicar', guardian=tipo==='Hablar'
+  const jefe=tipo==='Jefe'
+  const total=jefe?5:guardian?3:1
+  const premio=jefe?100:guardian?30:10
+  const lista=region.retos||letras
+  i=i%lista.length
+  let q
+  if(indice===0) q=reto(i)
+  else{
+    const [palabra,letra,...otras]=lista[i]
+    q={palabra,letra,opciones:[letra,...otras].sort(()=>Math.random()-.5)}
+  }
+  const titulo=practica?'Campamento':guardian?'Guardián · '+region.guardian:jefe?'Jefe · '+region.jefe:region.monstruo
+  abrir(titulo,`
+  ${practica?`<label>Practicar · ${region.tema} <select id="elegir">${lista.map((l,n)=>`<option value="${n}" ${n===i?'selected':''}>${l.letra||l[0]}</option>`).join('')}</select></label>`:`Aciertos · ${puntos} de ${total}`}
+  <p>${region.pregunta||'¿Con qué letra empieza esta palabra?'}</p>
   <strong>${q.palabra}</strong><br>
-  <button id="oir">Escuchar palabra</button>
-  <div>${q.opciones.map(l=>`<button class="letra">${l}</button>`).join('')}</div>
+  <button id="oir">Escuchar</button>
+  <div>${q.opciones.map(l=>`<button class="${indice?'palabra':'letra'}">${l}</button>`).join('')}</div>
   <p role="status" id="mensaje"></p>
   <button hidden id="seguir">Continuar</button>`)
-  if(practica) $('elegir').onchange=e=>ejercicio(true,Number(e.target.value))
-  $('oir').onclick=()=>hablar(q.palabra,jugador.ritmo)
+  if(practica) $('elegir').onchange=e=>ejercicio(tipo,Number(e.target.value))
+  $('oir').onclick=()=>hablar(q.palabra.replace('___','espacio en blanco'),jugador.ritmo)
   if(!window.speechSynthesis) $('oir').hidden=true
-  for(const boton of panel.querySelectorAll('.letra')) boton.onclick=()=>{
+  const botones=panel.querySelectorAll('.letra,.palabra')
+  for(const boton of botones) boton.onclick=()=>{
     if(boton.textContent!==q.letra){
-      $('mensaje').textContent='¡Sigue intentando! Mira la primera letra.'
+      $('mensaje').textContent='¡Sigue intentando! Puedes escuchar la pista otra vez.'
       return
     }
-    for(const b of panel.querySelectorAll('.letra')) b.disabled=true
-    $('mensaje').textContent='¡Muy bien! '+q.palabra+' empieza con '+q.letra+'.'
+    for(const b of botones) b.disabled=true
+    const fin=puntos+1===total
+    $('mensaje').textContent='¡Muy bien! '+(indice===3?q.palabra.replace('___',q.letra):q.letra+' · '+q.palabra)
     if(!practica){
-      jugador.nivel++
-      if(puntos===2){
-        jugador.saldo+=30
-        $('mensaje').textContent+=' ¡Misión cumplida! Ganaste 30 monedas.'
+      if(guardian){
+        if(!indice) jugador.nivel++
+        else jugador.avance[indice]++
+      }
+      if(fin){
+        if(jefe) jugador.victorias[indice]=true
+        jugador.saldo+=premio
+        $('mensaje').textContent+=(jefe?' ¡Venciste al jefe!':' ¡Misión cumplida!')+' +'+premio+' monedas.'
       }
       guardar()
     }
+    efecto(fin&&!practica?'premio':'acierto')
     const seguir=$('seguir')
     seguir.hidden=false
-    seguir.textContent=practica?'Repetir':puntos===2?'Volver al bosque':'Siguiente'
-    seguir.onclick=()=>practica?ejercicio(true,i):puntos===2?modal.close():ejercicio(false,jugador.nivel,puntos+1)
+    seguir.textContent=practica?'Repetir':fin?'Volver al camino':'Siguiente'
+    seguir.onclick=()=>practica?ejercicio(tipo,i):fin?modal.close():ejercicio(tipo,i+1,puntos+1)
     seguir.focus()
   }
 }
 $('usar').onclick=()=>{
-  if(zona) ejercicio(zona==='Practicar',jugador.nivel%27,jugador.nivel%3)
+  if(!zona)return
+  if(zona==='Portal')return mapa()
+  if(zona==='Cofre')return tesoro()
+  const nivel=indice?jugador.avance[indice]:jugador.nivel
+  const inicio=zona==='Jefe'||zona==='Monstruo'?Math.floor(Math.random()*(region.retos||letras).length):nivel
+  efecto('reto')
+  ejercicio(zona,inicio,zona==='Hablar'?nivel%3:0)
 }
 $('correr').onclick=()=>{
   rapido=!rapido
@@ -111,6 +184,7 @@ $('correr').onclick=()=>{
 }
 addEventListener('keydown',e=>{
   if(modal.open)return
+  if(e.code==='KeyM'){mapa();return}
   teclas.add(e.code)
   if(e.code==='KeyE'&&!e.repeat) $('usar').click()
 })
@@ -133,6 +207,7 @@ const pulsa=(a,b)=>Number(teclas.has(a)||teclas.has(b))
 function libre(a,b){
   if(Math.abs(a)>5.8||b>8||b< -10.75)return false
   if(b< -2.6&&b> -9.4&&Math.abs(a)>1.25)return false
+  if(Math.hypot(a-3,b-2)<1.05||Math.hypot(a-4.75,b+1)<1.12)return false
   return Math.hypot(a+4,b)>2.25&&Math.hypot(a+3,b-2)>.98
 }
 let antes=performance.now()
@@ -145,9 +220,18 @@ function cuadro(t){
     const paso=dt*(rapido||pulsa('ShiftLeft','ShiftRight')?6:3)/Math.max(1,Math.hypot(dx,dz))
     if(libre(x+dx*paso,z)) x+=dx*paso
     if(libre(x,z+dz*paso)) z+=dz*paso
-    const cerca=Math.hypot(x+3,z-1)<3.95
-    zona=cerca?'Practicar':Math.hypot(x,z+12)<2.9?'Hablar':''
-    const texto=cerca?'Campamento · Practica sin perder monedas':zona?'Guardián · Consigue 3 aciertos':z< -9?'Acércate al guardián':z< -2?'Sigue hasta el guardián':'Cruza el puente y habla con el guardián'
+    const cerca=(a,b,r)=>Math.hypot(x-a,z-b)<r
+    zona=cerca(3,2,2.15)?'Cofre':cerca(4.75,-1,2.55)?'Monstruo':
+      cerca(-3,1,3.95)?'Practicar':cerca(-4,-12,3)?'Portal':
+      cerca(4,-12,3)?'Jefe':cerca(0,-12,2.9)?'Hablar':''
+    const texto=({
+      Practicar:'Campamento · '+region.tema,
+      Hablar:region.guardian+' · Portal ←   → Jefe',
+      Cofre:jugador.cofres[indice]?'Cofre abierto':'Tesoro · Abre el cofre',
+      Monstruo:region.monstruo+' · 1 reto',
+      Jefe:region.jefe+' · 5 retos',
+      Portal:'Portal · Viaje libre'
+    })[zona]||(z< -9?'Portal ←   Guardián   → Jefe':z< -2?'Sigue hasta el guardián':'Campamento ←   Puente ↑   → Tesoro')
     if($('objetivo').textContent!==texto){
       $('objetivo').textContent=texto
       $('usar').disabled=!zona

@@ -3,8 +3,8 @@ body{margin:0;background:#173337;color:#fff9e6;font:600 17px/1.45 system-ui;user
 canvas{position:fixed;inset:0;z-index:-1;display:block;pointer-events:none}
 header,footer{position:fixed;left:4%;right:4%;display:flex;gap:10px;align-items:center}
 header{top:max(4%,env(safe-area-inset-top))}
-section,button,#objetivo,dialog,#pad,aside{color:inherit;background:var(--panel);border:1px solid #ffebac80;border-radius:18px;box-shadow:0 4px 0 #0d212b55}
-section{margin-right:auto;padding:10px 19px}
+#mapa,button,#objetivo,dialog,#pad,aside{color:inherit;background:var(--panel);border:1px solid #ffebac80;border-radius:18px;box-shadow:0 4px 0 #0d212b55}
+#mapa{margin-right:auto;padding:10px 19px}
 small{display:block;font-size:10px;letter-spacing:.16em;color:var(--oro)}
 strong,h2{font: bold clamp(19px,3vw,28px) Georgia}
 button{cursor:pointer;min-height:48px;min-width:48px;font:inherit;letter-spacing:inherit;padding:8px 14px;touch-action:manipulation}
@@ -35,6 +35,25 @@ input,select{font:inherit;max-width:100%}
 .espacio{letter-spacing:.09em;line-height:1.7}
 @media(max-width:980px),(pointer:coarse){aside{display:none}#objetivo{top:105px;font-size:14px}}
 @media(max-width:540px),(max-height:500px){
- header{gap:5px;top:10px}section{padding:6px 9px}small{font-size:8px}#objetivo{top:76px;padding:5px 10px}
+ header{gap:5px;top:10px}#mapa{padding:6px 9px}small{font-size:8px}#objetivo{top:76px;padding:5px 10px}
  #pad{width:92px;height:92px}button{padding:6px 9px}footer{bottom:4%}
+}
+#mapa{text-align:left;min-width:0;max-width:60%}
+#mapa strong{font-size:clamp(15px,2vw,24px)}
+#mapa small{color:var(--oro)}
+#mapa:hover{background:#203951}
+.destino{width:95%;display:flex;align-items:center;gap:14px;text-align:left}
+.destino span{display:block;font-size:14px}
+.destino em{font-size:26px}
+.destino:disabled{background:#26394d;color:white}
+main .palabra{font-size:18px;min-width:42%}
+#objetivo{pointer-events:none}
+@media(max-width:1100px){#objetivo{top:104px}}
+@media(max-width:540px),(max-height:500px){
+ #mapa{padding:6px 8px}
+ #mapa strong{display:block;line-height:1.1}
+ #objetivo{top:80px;font-size:13px}
+}
+@media(max-height:500px) and (min-width:660px){
+ #objetivo{top:12px;max-width:33%;left:55%}
 }

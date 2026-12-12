@@ -109,3 +109,18 @@ Guardar este documento como DISENO.md en el repositorio y mantenerlo actualizado
 No eliminar funcionalidades existentes sin autorización. No considerar terminadas las funciones que todavía no se hayan implementado y probado.
 
 El diseño definitivo del combate, los reinos adicionales, la economía y la dificultad se establecerá en futuras etapas.
+
+## 12. Ampliación del mundo
+
+Conservar el Bosque del Alba y añadir Desierto de los Ecos, Montañas de Cristal
+y Reino de las Sombras. Cada región tendrá paisaje 3D, caminos y conexiones,
+monstruos y guardianes propios, campamento de entrenamiento, tesoros,
+recompensas, misiones educativas, música ambiental, efectos y un jefe final.
+
+Durante las pruebas, viajar entre las cuatro regiones sin requisitos de nivel,
+monedas ni misiones. Mantener cámara en tercera persona, controles actuales,
+compatibilidad con iPad y funciones existentes. Trabajar en una rama
+independiente y revisar antes de publicar.
+
+La distribución de ejercicios, las criaturas y los importes de esta iteración
+son provisionales. Consultar PRUEBAS.md para el recorrido y sus límites.
