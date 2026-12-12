@@ -164,7 +164,7 @@ function pradera(){
   }
 }
 
-function personaje(nombre,x,z,s,rol){
+function personaje(nombre,x,z,s,rol,padre=bosque){
   const {scene,animations}=modelos[nombre]
   scene.traverse(preparar)
   scene.scale.setScalar(s)
@@ -181,19 +181,19 @@ function personaje(nombre,x,z,s,rol){
       capa=n.material
     }
   })
-  bosque.add(scene)
+  padre.add(scene)
   actores.push({scene,mixer,clips,rol,capa,x,z,actual:clips.Idle})
 }
-function animar(dt,heroe,x,z,velocidad,local){
+function animar(dt,heroe,x,z,velocidad,exterior){
   for(const a of actores){
     const {scene,mixer,clips,rol,capa}=a
     const jugador=rol==='héroe'||rol==='heroína'
     const d=Math.hypot(a.x-x,a.z-z)
-    scene.visible=jugador?local&&(rol==='heroína')===heroe.pelo.visible:d<23
+    scene.visible=jugador?(rol==='heroína')===heroe.pelo.visible:exterior&&d<23
     if(!scene.visible)continue
     let accion=clips.Idle
     if(jugador){
-      scene.position.set(x,altura(x,z)+(Math.abs(x)<2&&z<=-2.6&&z>=-9.4 ? .18 : 0),z)
+      scene.position.copy(heroe.grupo.position)
       scene.rotation.y=heroe.grupo.rotation.y+Math.PI
       if(capa)capa.color.copy(heroe.capa.material.color)
       if(velocidad>.24)accion=heroe.corriendo?clips.Running_A:clips.Walking_A
@@ -242,8 +242,8 @@ export async function montarArte(mundo,motor,sol,ambiente){
   pueblo()
   vegetacion()
   pradera()
-  personaje('Rogue_Hooded',0,6,1.12,'héroe')
-  personaje('Rogue',0,6,1.12,'heroína')
+  personaje('Rogue_Hooded',0,6,1.12,'héroe',mundo.parent)
+  personaje('Rogue',0,6,1.12,'heroína',mundo.parent)
   personaje('Mage',-7,4,1.05,'guía')
   personaje('Knight',-29,1,1.1,'guía')
   personaje('Skeleton_Minion',4.75,-1,1.04,'rival')
@@ -259,7 +259,7 @@ export async function montarArte(mundo,motor,sol,ambiente){
   mundo.add(sol.target)
   let ultimo=-Infinity,antes=false
   return (x,z,t,dt,heroe,intensidad,local,escena)=>{
-    heroe.grupo.visible=!local
+    heroe.grupo.visible=false
     if(local!==antes){
       sol.castShadow=local
       motor.shadowMap.enabled=local
@@ -286,8 +286,8 @@ export async function montarArte(mundo,motor,sol,ambiente){
         ultimo=t
       }
     }
+    animar(dt,heroe,x,z,intensidad,mundo.visible)
     if(!mundo.visible)return
-    animar(dt,heroe,x,z,intensidad,local)
     aspas.rotation.z=t*.00047
     for(const a of estructuras)a.obj.visible=Math.hypot(a.x-x,a.z-z)<39&&(!a.proxy||a.proxy.instanceMatrix.array[0]!==0)
     for(const p of plantas)p.m.visible=local&&(x-p.u)**2+(z-p.v)**2<23*23

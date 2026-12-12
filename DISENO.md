@@ -187,6 +187,6 @@ el progreso, las recompensas ni la versión original de index.html.
 
 ## Piloto artístico en revisión
 
-Solo la Aldea del Alba y el Bosque profundo reciben el tratamiento artístico nuevo. Desde la plaza, girar en dirección opuesta al puente permite recorrer el camino empedrado hacia el pozo, las colinas y el lindero del bosque. El mapa conserva seis destinos gratuitos. Las construcciones del sur son exteriores decorativos. Los cinco interiores ya existentes mantienen sus accesos. Fuera de estas dos zonas y en interiores se conserva el avatar original.
+Solo la Aldea del Alba y el Bosque profundo reciben el tratamiento artístico nuevo. Desde la plaza, girar en dirección opuesta al puente permite recorrer el camino empedrado hacia el pozo, las colinas y el lindero del bosque. El mapa conserva seis destinos gratuitos. Las construcciones del sur son exteriores decorativos. Los cinco interiores ya existentes mantienen sus accesos. El personaje animado y su capa acompañan al jugador en todos los reinos e interiores, independientemente del estilo del paisaje.
 
 La revisión debe valorar la escala del personaje, la visibilidad de los senderos, el contraste de las pistas educativas y el rendimiento en Safari para iPad antes de extender el estilo a otras zonas. Fuentes y licencias en MODELOS.md.
