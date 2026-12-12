@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;background:#173337;color:#fff9e6;font:600 17px/1.45 system-ui;user-select:none;--panel:#112839ed;--oro:#ffda86}
+canvas{position:fixed;inset:0;z-index:-1;display:block;pointer-events:none}
+header,footer{position:fixed;left:4%;right:4%;display:flex;gap:10px;align-items:center}
+header{top:max(4%,env(safe-area-inset-top))}
+section,button,#objetivo,dialog,#pad,aside{color:inherit;background:var(--panel);border:1px solid #ffebac80;border-radius:18px;box-shadow:0 4px 0 #0d212b55}
+section{margin-right:auto;padding:10px 19px}
+small{display:block;font-size:10px;letter-spacing:.16em;color:var(--oro)}
+strong,h2{font: bold clamp(19px,3vw,28px) Georgia}
+button{cursor:pointer;min-height:48px;min-width:48px;font:inherit;letter-spacing:inherit;padding:8px 14px;touch-action:manipulation}
+button:hover,button:focus-visible{outline:3px solid white}
+button:active{transform:translateY(2px)}
+#ajustes{font-size:23px;padding:4px}
+i{display:inline-block;vertical-align:middle;width:21px;height:21px;border-radius:50%;background:#ffbf32;border:3px solid #ffe48a;box-shadow:inset 2px 2px #da811c}
+#objetivo,aside{position:fixed;left:50%;transform:translateX(-50%);text-align:center;padding:8px 18px;width:max-content;max-width:92%;font-size:15px}
+#objetivo{top:5%;color:var(--oro)}
+aside{bottom:4%;font-size:13px}
+footer{bottom:max(6%,env(safe-area-inset-bottom));justify-content:space-between;pointer-events:none}
+footer>*{pointer-events:auto}
+#pad{width:116px;height:116px;border-radius:50%;background:#142e4177;display:grid;place-items:center;touch-action:none;border:2px solid #fff9}
+b{width:54px;height:54px;border-radius:50%;background:#fffff0aa;border:3px solid white}
+#acciones{display:grid;gap:10px}
+#usar,[aria-pressed=true],main button{background:var(--oro);color:#172b38;border-color:#fff1b8}
+#usar:disabled{background:var(--panel);color:white}
+dialog{width:min(440px,94%);padding:24px;text-align:center;background:#142e41;border:2px solid var(--oro)}
+dialog::backdrop{background:#09212a88}
+h2{margin:10px 30px 24px;color:var(--oro)}
+#cerrar{position:absolute;right:8px;top:8px}
+main button{margin:5px}
+main .letra{font-size:30px;width:22%}
+label{display:block;padding:10px}
+input,select{font:inherit;max-width:100%}
+.alto{--panel:#000;--oro:#ffed54;color:white}
+.alto dialog{background:black}
+.espacio{letter-spacing:.09em;line-height:1.7}
+@media(max-width:980px),(pointer:coarse){aside{display:none}#objetivo{top:105px;font-size:14px}}
+@media(max-width:540px),(max-height:500px){
+ header{gap:5px;top:10px}section{padding:6px 9px}small{font-size:8px}#objetivo{top:76px;padding:5px 10px}
+ #pad{width:92px;height:92px}button{padding:6px 9px}footer{bottom:4%}
+}
