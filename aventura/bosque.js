@@ -1,3 +1,4 @@
+import {registrar,colocar,reiniciarOrbita} from './colision.js'
 import {valle} from './valle.js'
 import {altura} from './alba.js'
 let actualizar,alba
@@ -214,7 +215,7 @@ const suelo=new T.Group()
 escena.add(suelo)
 pieza(0x977443,0,0,0,.68,.012,.42,tubo,suelo)
 // Un lote por geometría para reducir el trabajo en móviles.
-function agrupar(destino){
+function agrupar(destino,indice=0){
 for(const [geo,objetos] of lotes){
   const lote=new T.InstancedMesh(geo,new T.MeshStandardMaterial({flatShading:true}),objetos.length)
   objetos.forEach((o,i)=>{
@@ -223,21 +224,23 @@ for(const [geo,objetos] of lotes){
     lote.setColorAt(i,o.material.color)
     o.material.dispose()
   })
+  registrar(lote,indice)
   destino.add(lote)
 }
 lotes.clear()
 }
-agrupar(escena)
+agrupar(escena,-1)
 const mundos=regiones.map((r,i)=>{
   const grupo=new T.Group()
   paisaje(i,r)
   grupo.add(persona(true,i).grupo)
-  agrupar(grupo)
+  agrupar(grupo,i)
   if(!i)actualizar=valle(T,grupo,pieza,agrupar,{caja,cono,tubo,roca})
   escena.add(grupo)
   return grupo
 })
 export function cambiar(i){
+  reiniciarOrbita(i)
   alba=i===0
   mundos.forEach((g,n)=>g.visible=n===i)
   escena.background.set(regiones[i].cielo)
@@ -248,7 +251,6 @@ export function cambiar(i){
 const bruma=new T.Color(0x427968),penumbra=new T.Color(0x272345)
 export function dibujar(x,z,dx,dz,t){
   if(alba){
-    actualizar(x,z,t)
     const cueva=T.MathUtils.smoothstep(-x,38,50)
     const sombra=T.MathUtils.smoothstep(-x,10,24)*(1-T.MathUtils.smoothstep(-z,5,20))
     escena.fog.density=.026+.024*sombra+.046*cueva
@@ -263,12 +265,7 @@ export function dibujar(x,z,dx,dz,t){
   if(dx||dz) heroe.grupo.rotation.y=Math.atan2(-dx,-dz)
   heroe.botas[0].rotation.x=paso*.62
   heroe.botas[1].rotation.x=-paso*.62
-  if(alba){
-    cam.position.set(x,y+4.65,z+6)
-    cam.lookAt(x,y+1.18,z-3)
-  }else{
-    cam.position.set(x*.83,3.65,z+5)
-    cam.lookAt(x*.9,1.35,z-3)
-  }
+  const cambios=colocar(cam,x,y,z,t)
+  if(alba)actualizar(x,z,t,cambios)
   motor.render(escena,cam)
 }

@@ -138,3 +138,13 @@ Conservar los otros tres reinos, el viaje libre, las funciones anteriores
 y el soporte táctil. Optimizar el renderizado para iPad. Los desafíos
 concretos, las recompensas, la palabra secreta y el trazado se presentan
 como prototipo para revisión.
+
+## 14. Cámara libre en tercera persona
+
+Esta etapa se limita a cámara y controles. Mantener los seis escenarios,
+los demás reinos y las actividades sin cambios. La cámara debe girar
+360° en horizontal, inclinarse y permitir zoom por pellizco. Separar el
+joystick de la mirada para poder caminar y girar a la vez. Orientar la
+marcha en función de la vista, suavizar el giro y evitar obstrucciones.
+Incluir sensibilidad ajustable, controles de ratón y soporte táctil
+para Safari en iPad. Conservar los botones y el progreso.
