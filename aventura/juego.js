@@ -30,7 +30,7 @@ const teclas=new Set()
 function pararPad(){
   dedoPad=null
   ax=az=0
-  document.querySelector('b').style.transform=''
+  $('pad').firstElementChild.style.transform=''
 }
 function parar(){
   teclas.clear()
@@ -328,10 +328,24 @@ pad.onpointermove=e=>{
   if(e.pointerId!==dedoPad)return
   const r=pad.getBoundingClientRect()
   const a=e.clientX-r.x-r.width/2,b=e.clientY-r.y-r.height/2
-  const radio=Math.max(30,Math.hypot(a,b))
-  ax=a/radio
-  az=b/radio
-  pad.firstChild.style.transform=`translate(${ax*28}px,${az*28}px)`
+  const distancia=Math.hypot(a,b)
+  // Absorber el temblor del pulgar y facilitar los ejes sin perder diagonales.
+  const reposo=e.pointerType==='touch'?6:0
+  const fuerza=Math.max(0,Math.min(1,(distancia-reposo)/(30-reposo)))
+  let u=a,v=b
+  if(reposo&&distancia>0){
+    const proporcion=Math.min(Math.abs(a),Math.abs(b))/Math.max(Math.abs(a),Math.abs(b))
+    // Hasta unos 15° se mantiene el rumbo recto. La transición termina a 35°.
+    const t=Math.max(0,Math.min(1,(proporcion-.27)/.43))
+    const ajuste=t*t*(3-2*t)
+    if(Math.abs(a)<Math.abs(b))u*=ajuste
+    else v*=ajuste
+  }
+  const escala=fuerza/(Math.hypot(u,v)||1)
+  ax=u*escala
+  az=v*escala
+  const recorrido=Math.min(28,(pad.clientWidth-pad.firstElementChild.offsetWidth)/2)
+  pad.firstElementChild.style.transform=`translate(${ax*recorrido}px,${az*recorrido}px)`
 }
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===dedoPad)pararPad()}
 
