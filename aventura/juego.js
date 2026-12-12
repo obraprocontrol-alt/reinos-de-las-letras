@@ -145,7 +145,7 @@ function atlas(){
   const actual=sector(px,pz)
   const lineas=rutas=>rutas.map(r=>`<polyline points="${r.map(([a,b])=>[a,b].join(',')).join(' ')}"/>`).join('')
   abrir('Senderos del Alba',`
-    <svg class="atlas" viewBox="-71 -45 120 70" role="img" aria-label="Mapa del bosque. Tu posición se muestra en dorado.">
+    <svg class="atlas" viewBox="-71 -45 120 90" role="img" aria-label="Mapa del bosque. Tu posición se muestra en dorado.">
       <g fill="none" stroke="#b0c892" stroke-width="1.2">${lineas(caminos)}</g>
       <g fill="none" stroke="#cad2ad" stroke-width=".65" stroke-dasharray="1.6 1">${lineas(secundarios)}</g>
       ${entradas.map(([u,v,n])=>`<path transform="translate(${u} ${v})" d="M-1.8 1.6V0L0 -1.8L1.8 0V1.6Z" fill="#ffd578" stroke="#3a2420" stroke-width=".35"><title>${n}</title></path>`).join('')}

@@ -39,6 +39,8 @@ export const caminos=[
   [[0,6],[15,5],[26,-4],[19,-14],[26,-22]]
 ].map(curvar)
 export const secundarios=[
+  [[0,6],[0,15],[-3,22],[-12,21],[-23,27],[-35,31],[-43,21],[-26,4]],
+  [[-1,14],[2,24],[1,31],[-6,36],[-16,31],[-23,27]],
   [[-26,4],[-22,14],[-11,16],[0,9],[13,15],[25,10],[36,5],[32,-13],[26,-22]],
   [[-52,-22],[-57,-9],[-49,1],[-51,12],[-37,14],[-26,4]],
   [[-37,-22],[-39,-32],[-29,-36],[-15,-33],[-12,-23]],
@@ -70,13 +72,28 @@ function rampa(t){
   t=Math.max(0,Math.min(1,t))
   return t*t*(3-2*t)
 }
+const terrazas=[[-5,17,2.8],[6.9,19,3.1],[-3,30,4],[-17,25,3.3],[10,27,2.8],[-14,34,3]]
 export function altura(x,z){
+  if(z>11&&z<41){
+    for(const [a,b,r] of terrazas){
+      const d=Math.max(Math.abs(a-x),Math.abs(b-z))
+      if(d<r+2){
+        const centro=relieveBase(a,b)
+        return centro+(relieveBase(x,z)-centro)*rampa((d-r)/2)
+      }
+    }
+  }
+  return relieveBase(x,z)
+}
+function relieveBase(x,z){
   const norte=rampa((-z-10)/12)
   const oeste=rampa((-x-8)/14)
   const este=rampa((x-10)/14)
   const lomas=rampa((z-7)/9)+rampa((-z-27)/10)+rampa((Math.abs(x)-16)/15)*rampa((z+23)/13)
   const relieve=(1.45*Math.sin(x*.27+z*.17)+1.2*Math.cos(z*.34-x*.13)+.36*Math.sin(x*.62-z*.54))*lomas
-  return relieve*rampa((Math.abs(x)-3)/7)+norte*(3+2*oeste+3*este)+oeste*1.6-10*rampa((-x-33)/16)
+  const sur=rampa((z-17)/10)*rampa((x+51)/8)*rampa((21-x)/8)
+  const cerros=sur*(3.5+2.4*Math.sin(x*.17+z*.19)+1.3*Math.cos(x*.27-z*.13))
+  return cerros+relieve*rampa((Math.abs(x)-3)/7)+norte*(3+2*oeste+3*este)+oeste*1.6-10*rampa((-x-33)/16)
     +.65*Math.sin(x*.4)*Math.cos(z*.35)*(oeste+este)
 }
 export function distancia(x,z,rutas){
@@ -90,7 +107,8 @@ export function distancia(x,z,rutas){
 }
 export const barreras=[]
 export function transitable(x,z){
-  if(x< -64||x>41||z< -38||z>17)return false
+  if(x< -64||x>41||z< -38||z>40)return false
+  if(z>17&&(x< -43||x>13||sector(x,z)>1))return false
   if(x< -60&&z> -10)return false
   if(z< -2.6&&z> -9.4&&Math.abs(x)<12&&Math.abs(x)>1.25)return false
   return !barreras.some(([a,b,w,h])=>Math.abs(a-x)<w&&Math.abs(b-z)<h)

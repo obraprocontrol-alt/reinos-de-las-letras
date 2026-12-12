@@ -1,16 +1,22 @@
-import {altura,distancia,caminos,secundarios,secretos} from './alba.js'
+import {arbol} from './arte.js'
+import {sector,altura,distancia,caminos,secundarios,secretos} from './alba.js'
 
 export function paisajeVivo(T,mundo,pieza,lote,obstaculo,formas){
   const {roca,tubo,cono,caja}=formas
   let semilla=512
   const azar=()=>((semilla=semilla*16807%2147483647)/2147483647)
-  const rutas=[...caminos,...secundarios,...secretos]
+  const rutas=[...caminos,...secundarios.slice(2),...secretos]
   // Parcelas pequeñas para descartar vegetación lejana.
   for(let u=-55;u<41;u+=12)for(let v=-35;v<17;v+=12){
     for(let j=0;j<13;j++){
       const x=u+azar()*12,z=v+azar()*12
       if((Math.abs(x)<12&&z<9)||(x< -42&&z< -13)||distancia(x,z,rutas)<1.9)continue
       const y=altura(x,z),r=.18+azar()*.42
+      if(sector(x,z)<2){
+        // Consumir la misma secuencia para conservar los demás paisajes.
+        for(let k=0;k<[3,2,1,1][j%4];k++)azar()
+        continue
+      }
       if(j%4===0){
         for(let k=-1;k<2;k++)pieza(k?0x4a913e:0x75b541,x+r*k,y+.24,z,r,.36+azar()*.42,r,roca)
       }else if(j%4===1){
@@ -31,6 +37,13 @@ export function paisajeVivo(T,mundo,pieza,lote,obstaculo,formas){
     const x=-60+azar()*99,z=j%2?11+azar()*8:-40+azar()*7
     if(Math.abs(x)<13||distancia(x,z,rutas)<2.2||Math.hypot(x+15,z-10)<4)continue
     const y=altura(x,z),h=2.7+azar()*4.5
+    if(sector(x,z)<2){
+      if(distancia(x,z,secundarios)>2.2){
+        arbol(x,z,h+2,'abeto')
+        obstaculo(x,z,.5)
+      }
+      continue
+    }
     pieza(j%3?0x624630:0xded2b1,x,y+h*.43,z,.26,h,.26,tubo)
     for(let k=0;k<3;k++){
       const s=(1-.18*k)*h*.32
