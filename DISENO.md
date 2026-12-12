@@ -124,3 +124,17 @@ independiente y revisar antes de publicar.
 
 La distribución de ejercicios, las criaturas y los importes de esta iteración
 son provisionales. Consultar PRUEBAS.md para el recorrido y sus límites.
+
+## 13. Exploración del Bosque del Alba
+
+La prioridad actual es crear seis zonas con identidades propias dentro del
+mismo territorio. La aldea medieval, el bosque profundo, las cascadas, las
+cuevas, las ruinas antiguas y el castillo se deben poder recorrer a pie sin
+completar misiones. Incluir relieve, caminos, obstáculos, personajes,
+enemigos y actividades en cada zona, además de rutas secretas, tesoros
+ocultos y misiones educativas repartidas por el mapa.
+
+Conservar los otros tres reinos, el viaje libre, las funciones anteriores
+y el soporte táctil. Optimizar el renderizado para iPad. Los desafíos
+concretos, las recompensas, la palabra secreta y el trazado se presentan
+como prototipo para revisión.

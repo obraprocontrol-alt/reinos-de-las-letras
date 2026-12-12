@@ -1,3 +1,4 @@
+import {puntos,sector,zonas,caminos,tesoros,transitable} from './alba.js'
 import {regiones} from './regiones.js'
 import {ambiente,iniciar,efecto} from './audio.js'
 import {dibujar,heroe,cambiar} from './bosque.js'
@@ -6,7 +7,7 @@ import {letras,reto,hablar} from './letras.js'
 const $=id=>document.getElementById(id)
 const modal=document.querySelector('dialog'), panel=document.querySelector('main')
 const clave='reinos-3d-pruebas-v1'
-const inicial={sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
+const inicial={hallazgos:[],sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
 let jugador=JSON.parse(JSON.stringify(inicial))
 try{Object.assign(jugador,JSON.parse(localStorage.getItem(clave)))}catch{}
 function guardar(){
@@ -90,18 +91,82 @@ addEventListener('pointerdown',iniciar)
 addEventListener('keydown',iniciar)
 function mapa(){
   abrir('Viaje libre',`
+    ${indice===0?'<button id="senderos">Explorar las seis zonas del Alba</button>':''}
     <p>Elige un destino. El viaje es gratis.</p>
     ${regiones.map((r,n)=>`<button class="destino" ${n===indice?'disabled':''}>
       <em>${['🌲','☀️','❄️','🌙'][n]}</em>
       <div>${r.nombre}<span>${r.tema} · ${n===indice?'Estás aquí':jugador.victorias[n]?'Jefe vencido':'Viajar'}</span></div>
     </button>`).join('')}
     <p>Campamento a la izquierda. Cofre y monstruo a la derecha. Cruza el puente para encontrar al guardián, el portal y el jefe.</p>`)
+  if(!indice) $('senderos').onclick=atlas
   panel.querySelectorAll('.destino').forEach((b,n)=>b.onclick=()=>{
     viajar(n)
     efecto('viaje')
   })
 }
 $('mapa').onclick=mapa
+
+let encuentro
+function palabraOculta(){
+  return [...'BOSQUE'].map((l,i)=>jugador.hallazgos[i*3+2]?l:'_').join(' ')
+}
+function atlas(){
+  const actual=sector(x,z)
+  const lineas=caminos.map(r=>`<polyline points="${r.map(([a,b])=>[a,b].join(',')).join(' ')}"/>`).join('')
+  abrir('Senderos del Alba',`
+    <svg class="atlas" viewBox="-66 -37 110 55" role="img" aria-label="Mapa del bosque. Tu posición se muestra en dorado.">
+      <g fill="none" stroke="#b0c892" stroke-width="1.2">${lineas}</g>
+      ${zonas.map((p,i)=>`<circle cx="${p.x}" cy="${p.z}" r="4" fill="#f9e7bc"/>
+        <text x="${p.x}" y="${p.z+1.5}" text-anchor="middle" font-size="4.8">${i+1}</text>`).join('')}
+      <circle cx="${x}" cy="${z}" r="5.5" fill="none" stroke="#ffb725" stroke-width="1.4"/>
+    </svg>
+    <p>Viaje libre · Toca una zona</p>
+    <div class="lugares">${zonas.map((p,i)=>`<button>${i+1}. ${p.nombre}<span>${[0,1,2].map(n=>jugador.hallazgos[i*3+n]?'◆':'◇').join(' ')}</span></button>`).join('')}</div>
+    <p>Guía · Enemigo · Reliquia</p>
+    <p>Palabra secreta · ${palabraOculta()}</p>
+    <p>${zonas[actual].nombre} · ${zonas[actual].pista}</p>
+    <button id="reinos">Ver los cuatro reinos</button>`)
+  panel.querySelectorAll('.lugares button').forEach((b,i)=>b.onclick=()=>{
+    x=zonas[i].x
+    z=zonas[i].z
+    parar()
+    modal.close()
+    efecto('viaje')
+  })
+  $('reinos').onclick=mapa
+}
+function mision(p){
+  const lugar=zonas[p.i],tesoro=p.tipo==='Descubrir', enemigo=p.tipo==='Desafiar'
+  const id=puntos.indexOf(p)
+  function completar(){
+    const nuevo=!jugador.hallazgos[id]
+    const premio=tesoro?75:enemigo?25:15
+    if(nuevo){
+      jugador.hallazgos[id]=true
+      jugador.saldo+=premio
+      guardar()
+      efecto('premio')
+    }
+    abrir(tesoro?'Reliquia del Alba':'¡Muy bien!',`
+      <p>${nuevo?'Has ganado '+premio+' monedas.':'Ya recibiste la recompensa de este encuentro.'}</p>
+      <p>${tesoro?'Reliquias encontradas · '+tesoros.filter((_,i)=>jugador.hallazgos[3*i+2]).length+' de 6':lugar.pista}</p>
+      ${tesoro?'<p>Letra '+(p.i+1)+' · '+'BOSQUE'[p.i]+'</p><strong>'+palabraOculta()+'</strong>':''}
+      <button id="volver">Seguir explorando</button>`)
+    $('volver').onclick=()=>modal.close()
+  }
+  if(tesoro)return completar()
+  const [pregunta,correcta,...otras]=lugar.retos[enemigo?1:0]
+  const respuestas=[correcta,...otras].sort(()=>Math.random()-.5)
+  abrir(p.nombre,`<p>${pregunta}</p><button id="oir">Escuchar</button><div>
+    ${respuestas.map(a=>`<button class="palabra">${a}</button>`).join('')}</div>
+    <p role="status" id="mensaje"></p>`)
+  $('oir').hidden=!window.speechSynthesis
+  $('oir').onclick=()=>hablar([pregunta,...respuestas].join('. '),jugador.ritmo)
+  panel.querySelectorAll('.palabra').forEach(b=>b.onclick=()=>{
+    if(b.textContent===correcta)completar()
+    else $('mensaje').textContent='Prueba otra vez. Puedes escuchar las opciones.'
+  })
+}
 
 function tesoro(){
   const nuevo=!jugador.cofres[indice]
@@ -170,6 +235,7 @@ function ejercicio(tipo,i,puntos=0){
 }
 $('usar').onclick=()=>{
   if(!zona)return
+  if(encuentro)return mision(encuentro)
   if(zona==='Portal')return mapa()
   if(zona==='Cofre')return tesoro()
   const nivel=indice?jugador.avance[indice]:jugador.nivel
@@ -184,6 +250,7 @@ $('correr').onclick=()=>{
 }
 addEventListener('keydown',e=>{
   if(modal.open)return
+  if(e.code==='KeyB'&&!indice){atlas();return}
   if(e.code==='KeyM'){mapa();return}
   teclas.add(e.code)
   if(e.code==='KeyE'&&!e.repeat) $('usar').click()
@@ -204,7 +271,12 @@ pad.onpointermove=e=>{
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=parar
 
 const pulsa=(a,b)=>Number(teclas.has(a)||teclas.has(b))
-function libre(a,b){
+export function libre(a,b){
+  if(!indice){
+    if(!transitable(a,b)||Math.hypot(a,b+12)<1.25)return false
+    return Math.hypot(a+4,b)>2.25&&Math.hypot(a+3,b-2)>.98&&
+      Math.hypot(a-3,b-2)>1.05&&Math.hypot(a-4.75,b+1)>1.12
+  }
   if(Math.abs(a)>5.8||b>8||b< -10.75)return false
   if(b< -2.6&&b> -9.4&&Math.abs(a)>1.25)return false
   if(Math.hypot(a-3,b-2)<1.05||Math.hypot(a-4.75,b+1)<1.12)return false
@@ -224,15 +296,26 @@ function cuadro(t){
     zona=cerca(3,2,2.15)?'Cofre':cerca(4.75,-1,2.55)?'Monstruo':
       cerca(-3,1,3.95)?'Practicar':cerca(-4,-12,3)?'Portal':
       cerca(4,-12,3)?'Jefe':cerca(0,-12,2.9)?'Hablar':''
-    const texto=({
+    encuentro=!indice&&puntos.find(p=>cerca(p.x,p.z,2.52))
+    if(encuentro)zona=encuentro.tipo
+    const lugar=!indice&&zonas[sector(x,z)]
+    if(lugar&&nombre.textContent!==lugar.nombre)nombre.textContent=lugar.nombre
+    const texto=encuentro?encuentro.nombre:({
       Practicar:'Campamento · '+region.tema,
       Hablar:region.guardian+' · Portal ←   → Jefe',
       Cofre:jugador.cofres[indice]?'Cofre abierto':'Tesoro · Abre el cofre',
       Monstruo:region.monstruo+' · 1 reto',
       Jefe:region.jefe+' · 5 retos',
       Portal:'Portal · Viaje libre'
-    })[zona]||(z< -9?'Portal ←   Guardián   → Jefe':z< -2?'Sigue hasta el guardián':'Campamento ←   Puente ↑   → Tesoro')
-    if($('objetivo').textContent!==texto){
+    })[zona]||(lugar?({
+      'Aldea del Alba':'← Bosque · ↑ Castillo · Ruinas →',
+      'Bosque profundo':'↑ Cascadas · Aldea →',
+      'Cascadas':'← Cuevas · ↓ Bosque · Castillo →',
+      'Cuevas':'Cascadas → · Busca cristales',
+      'Ruinas antiguas':'← Castillo · ↓ Aldea',
+      'Castillo':'← Cascadas · ↓ Aldea · Ruinas →'
+    })[lugar.nombre]:z< -9?'Portal ←   Guardián   → Jefe':z< -2?'Sigue hasta el guardián':'Campamento ←   Puente ↑   → Tesoro')
+    if($('objetivo').textContent!==texto||$('usar').textContent!==(zona||'Interactuar')){
       $('objetivo').textContent=texto
       $('usar').disabled=!zona
       $('usar').textContent=zona||'Interactuar'

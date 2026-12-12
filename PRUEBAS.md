@@ -88,3 +88,59 @@ verificaron el mapa, la creación de osciladores para música y efectos y el
 silencio al desactivar el audio. La primera carga de la prueba regional
 agotó el tiempo de espera con la configuración TLS predeterminada. Se repitió
 con la configuración del guion original y el servidor local en el puerto 8092.
+
+## Senderos del Alba
+
+La rama parte de desarrollo/cuatro-regiones. Abrir aventura3d.html y
+pulsar **Mapa · Reinos → Explorar las seis zonas del Alba** o la tecla B.
+Las flechas en el aviso superior indican los puntos cardinales en pantalla.
+El mapa muestra el camino principal y la posición actual. Se puede caminar
+o viajar sin coste. Las tres marcas por zona registran guía, enemigo y reliquia.
+La tecla M conserva el selector de reinos.
+
+| Zona | Rasgo del terreno | Actividades |
+| --- | --- | --- |
+| Aldea | Plaza y mercado junto al puente | Ingredientes y rimas |
+| Bosque profundo | Ladera de robles y troncos caídos | Sílabas y animales |
+| Cascadas | Estanque en la parte alta del valle | Concordancia y sinónimos |
+| Cuevas | Descenso hacia una bóveda de cristal | Lectura inversa y Ñ |
+| Ruinas | Meseta con arcos rotos y mosaico | Inscripciones y antónimos |
+| Castillo | Puerta fortificada y patio interior | Mensajes y tiempos verbales |
+
+Hay dos desvíos sin dibujar en el mapa, marcados por setas azules y flores
+claras. Cada reliquia revela una letra de la palabra secreta. Los tres
+encuentros nuevos por zona conceden 15, 25 y 75 monedas solo la primera
+vez. Los retos originales del puente y sus premios repetibles se mantienen.
+El guardado añade hallazgos a la clave anterior. Reiniciar también los borra.
+
+### Verificación
+
+Usar el servidor local descrito arriba. Para alba.py, misiones.py y
+regiones.py se puede definir JUEGO con la URL completa. Ejecutar desde
+un directorio temporal para guardar las capturas fuera del repositorio.
+
+- alba.py comprueba por búsqueda en anchura que los seis destinos y los
+  18 encuentros estén conectados a pie (paso de 0,5 unidades). En Chromium
+  se alcanzaron 12 793 posiciones. Se probaron los seis accesos táctiles y
+  se revisaron capturas a 720 × 480.
+- misiones.py sustituye solo la llamada de dibujo por el registro de
+  posición en una copia en memoria. Simula teclas en las rutas desde la
+  aldea, responde mal y después bien, repite los 18 encuentros y recarga.
+  Saldo comprobado de 500 a 1190 y palabra completa tras recargar.
+- regiones.py pasó con los cuatro reinos y saldo final de 760.
+- Se corrigieron la disposición repetitiva de los encuentros y el aspecto
+  cuadriculado de los caminos detectados en las primeras capturas.
+
+### Límites de la prueba
+
+El suelo usa una malla de colores por vértice. Las piezas del valle se
+agrupan por geometría y se actualizan al desplazarse. Se ocultan obstáculos
+cercanos que cruzan la línea de cámara y se limita el lienzo a unos 1,55
+millones de píxeles físicos. La cámara conserva el norte hacia arriba.
+El recorte de edificios puede ser visible al pasar detrás de ellos.
+Las casas son exteriores, el castillo permite recorrer el patio y los
+encuentros son educativos con personajes estáticos. Las pruebas de Linux
+no acreditan FPS, memoria, audio ni autonomía en Safari de iPad físico.
+
+También pasó recorrido.py en Chromium con servidor en 8094 y espera máxima
+ampliada a 30 segundos para WebGL por software.
