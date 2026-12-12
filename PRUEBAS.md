@@ -285,3 +285,5 @@ Con el servidor local activo, establecer JUEGO con la URL de aventura3d.html. Ej
 - `webkit.py` en WebKit de Linux cargó el mundo y la fauna, aceptó el giro de cámara y comprobó los menús en 1024 × 768, 390 × 844 y 667 × 320. Falta medir tiempos de carga, memoria y fluidez sostenida en Safari de iPad físico. Los controles táctiles usan mapas de sombra de 512 × 512, con actualización limitada a una cada 85 ms.
 
 Para la revisión manual, alternar ambos personajes y la capa, recorrer los senderos del sur hacia el molino, girar la cámara junto a los troncos y regresar del castillo a la plaza. Confirmar el guardado al recargar.
+
+El recorrido visual de las seis zonas terminó sin errores de página. En `camara.py`, el punto inicial estaba a la misma distancia de las nuevas fachadas a ambos lados del camino. Se desplazó el punto de prueba de z=5 a z=4,5 para medir la recuperación gradual del zoom al girar. La distancia pasó de 3,39 a 3,53 en el primer intervalo de 16 ms. Pasaron también el joystick simultáneo con giro, la pinza, la cancelación, la vuelta completa, la rueda, el centrado, la persistencia de sensibilidad y el desplazamiento del menú.

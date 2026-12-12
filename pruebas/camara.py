@@ -81,8 +81,9 @@ with sync_playwright() as pw:
       const cam=new T.PerspectiveCamera()
       const radios=[]
       // Mirar desde la casa oeste, la fachada de la muralla y un roble.
+      // En z=5 ambas fachadas quedan equidistantes y no hay zoom que recuperar.
       const arbol=barreras.find(([x,z,w])=>x< -18&&Math.abs(w-1)<.01&&z>0)
-      for(const [x,z] of [[-9,5],[5.8,-12], [arbol[0],arbol[1]+5]]){
+      for(const [x,z] of [[-9,4.5],[5.8,-12], [arbol[0],arbol[1]+5]]){
         reiniciarOrbita(0)
         vista.giro=Math.PI
         vista.elevacion=.08
