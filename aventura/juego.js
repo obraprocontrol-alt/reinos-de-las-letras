@@ -4,7 +4,8 @@ import {puntos,sector,zonas,caminos,secundarios,tesoros,transitable} from './alb
 import {regiones} from './regiones.js'
 import {ambiente,iniciar,efecto} from './audio.js'
 import {dibujar,heroe,cambiar} from './bosque.js'
-import {letras,reto,hablar} from './letras.js'
+import {controles,cerrarVoz,lectura,misionOral} from './voz.js'
+import {letras,reto} from './letras.js'
 
 const $=id=>document.getElementById(id)
 const modal=document.querySelector('dialog'), panel=document.querySelector('main')
@@ -37,6 +38,7 @@ function parar(){
   cancelarCamara()
 }
 function abrir(titulo,html){
+  cerrarVoz()
   parar()
   $('titulo').textContent=titulo
   panel.innerHTML=html
@@ -44,7 +46,7 @@ function abrir(titulo,html){
   panel.scrollTop=0
 }
 $('cerrar').onclick=()=>modal.close()
-modal.onclose=()=>window.speechSynthesis?.cancel()
+modal.onclose=()=>{if(!modal.open)cerrarVoz()}
 $('ajustes').onclick=()=>{
   abrir('Ajustes',`
    <label><input type="checkbox" id="sonido"> Música y efectos</label>
@@ -52,6 +54,7 @@ $('ajustes').onclick=()=>{
     <input type="range" id="sensibilidad" min=".3" max="2.5" step=".1"></label>
    <button id="centrar">Centrar cámara</button>
    <label>Velocidad de voz <input id="ritmo" type="range" min=".5" max="1.25" step=".05" value="${jugador.ritmo}"></label>
+   <div id="pruebaVoz" class="voces"></div>
    <label><input type="checkbox" id="alto"> Alto contraste</label>
    <label><input type="checkbox" id="espacio"> Más espacio entre letras</label>
    <p>Arrastra el círculo para caminar. Pulsa Correr para cambiar de velocidad. Desliza a la derecha del joystick para mirar. Junta o separa dos dedos para ajustar el zoom. Con ratón, arrastra y usa la rueda. Pulsa R para mirar al norte.</p>
@@ -66,6 +69,7 @@ $('ajustes').onclick=()=>{
     guardar()
   }
   $('centrar').onclick=()=>{centrar();modal.close()}
+  controles($('pruebaVoz'),[['prueba','Probar voz',['cumbre','lago','roca','pico']]],()=>jugador.ritmo)
   $('ritmo').oninput=e=>{jugador.ritmo=Number(e.target.value);guardar()}
   for(const id of ['alto','espacio','sonido']){
     $(id).checked=jugador[id]
@@ -188,11 +192,10 @@ function mision(p){
   if(tesoro)return completar()
   const [pregunta,correcta,...otras]=lugar.retos[enemigo?1:0]
   const respuestas=[correcta,...otras].sort(()=>Math.random()-.5)
-  abrir(p.nombre,`<p>${pregunta}</p><button id="oir">Escuchar</button><div>
+  abrir(p.nombre,`<p>${pregunta}</p><div class="voces" id="lectura"></div><div>
     ${respuestas.map(a=>`<button class="palabra">${a}</button>`).join('')}</div>
     <p role="status" id="mensaje"></p>`)
-  $('oir').hidden=!window.speechSynthesis
-  $('oir').onclick=()=>hablar([pregunta,...respuestas].join('. '),jugador.ritmo)
+  controles($('lectura'),[['oir','Escuchar',misionOral(pregunta,respuestas)]],()=>jugador.ritmo)
   panel.querySelectorAll('.palabra').forEach(b=>b.onclick=()=>{
     if(b.textContent===correcta)completar()
     else $('mensaje').textContent='Prueba otra vez. Puedes escuchar las opciones.'
@@ -228,19 +231,31 @@ function ejercicio(tipo,i,puntos=0){
   ${practica?`<label>Practicar · ${region.tema} <select id="elegir">${lista.map((l,n)=>`<option value="${n}" ${n===i?'selected':''}>${l.letra||l[0]}</option>`).join('')}</select></label>`:`Aciertos · ${puntos} de ${total}`}
   <p>${region.pregunta||'¿Con qué letra empieza esta palabra?'}</p>
   <strong>${q.palabra}</strong><br>
-  <button id="oir">Escuchar</button>
+  <div class="voces" id="lectura"></div>
   <div>${q.opciones.map(l=>`<button class="${indice?'palabra':'letra'}">${l}</button>`).join('')}</div>
   <p role="status" id="mensaje"></p>
   <button hidden id="seguir">Continuar</button>`)
   if(practica) $('elegir').onchange=e=>ejercicio(tipo,Number(e.target.value))
-  $('oir').onclick=()=>hablar(q.palabra.replace('___','espacio en blanco'),jugador.ritmo)
-  if(!window.speechSynthesis) $('oir').hidden=true
+  const audio=lectura(indice,q)
+  function escuchar(resuelto){
+    const opciones=[['oir',audio.frase?'Escuchar frase':'Palabra completa',[resuelto&&audio.frase?audio.frase:audio.pista]]]
+    if(!audio.frase||resuelto){
+      if(audio.frase)opciones.push(['palabraVoz','Palabra completa',[audio.palabra]])
+      if(audio.silabas)opciones.push(['silabas','Por sílabas',audio.silabas])
+      if(audio.letra&&(practica||resuelto))opciones.push(['letraVoz','Escuchar letra',[audio.letra]])
+    }
+    $('lectura').replaceChildren()
+    controles($('lectura'),opciones,()=>jugador.ritmo)
+  }
+  escuchar(false)
   const botones=panel.querySelectorAll('.letra,.palabra')
   for(const boton of botones) boton.onclick=()=>{
     if(boton.textContent!==q.letra){
       $('mensaje').textContent='¡Sigue intentando! Puedes escuchar la pista otra vez.'
       return
     }
+    cerrarVoz()
+    escuchar(true)
     for(const b of botones) b.disabled=true
     const fin=puntos+1===total
     $('mensaje').textContent='¡Muy bien! '+(indice===3?q.palabra.replace('___',q.letra):q.letra+' · '+q.palabra)
@@ -300,7 +315,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>teclas.delete(e.code))
 addEventListener('blur',parar)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)parar()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){parar();cerrarVoz()}})
 addEventListener('orientationchange',parar)
 const pad=$('pad')
 pad.onpointerdown=e=>{

@@ -168,3 +168,19 @@ Durante las pruebas todas las zonas y entradas están disponibles sin pago.
   con pasadizos y tramos derrumbados.
 - Mantener los menús accesibles en pantallas pequeñas con texto espaciado.
   No integrar esta revisión en producción sin aprobación.
+
+## 16. Pronunciación y encuadre en los cuatro reinos 3D
+
+Separar la presentación escrita del contenido oral. Preferir una voz
+española de México y después otra latinoamericana. Solo admitir voces
+identificadas como españolas. Si faltan, informar al jugador sin pasar
+al idioma predeterminado del dispositivo.
+
+Ofrecer lectura de palabra completa y por sílabas, repetición y velocidad
+ajustable. Leer nombres de letras en español. Evitar signos y mayúsculas
+del diseño gráfico en la síntesis. La pista oral de una frase conserva
+el espacio en blanco hasta el acierto.
+
+Ajustar el lienzo a la superficie visible incluso al rotar el dispositivo
+o cambiar el tamaño de las barras de Safari. No modificar los paisajes,
+el progreso, las recompensas ni la versión original de index.html.
