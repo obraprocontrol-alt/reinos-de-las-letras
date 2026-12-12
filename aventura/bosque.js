@@ -1,3 +1,6 @@
+import {valle} from './valle.js'
+import {altura} from './alba.js'
+let actualizar,alba
 import {regiones} from './regiones.js'
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'
 
@@ -15,7 +18,7 @@ function ajustar(){
   cam.aspect=innerWidth/innerHeight
   cam.fov=cam.aspect<.8?68:53
   cam.updateProjectionMatrix()
-  motor.setPixelRatio(Math.min(devicePixelRatio,1.5))
+  motor.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(1550000/(innerWidth*innerHeight))))
   motor.setSize(innerWidth,innerHeight)
 }
 addEventListener('resize',ajustar)
@@ -85,58 +88,18 @@ function persona(guardian,region=0){
 const piramide=new T.ConeGeometry(1,1,4)
 function paisaje(i,r){
   const suelo=[0x91c94c,0xf1b95c,0xe3f7ff,0x433557][i]
+  if(i!==0){
   pieza(suelo,0,-.52,0,80,1,80)
   pieza(r.camino,0,0,0,4,.025,50)
   pieza(r.camino,0,0,-10.6,11,.02,2.4)
   pieza(r.camino,3.5,0,.5,4,.02,4.8)
   pieza([0x37bbdf,0x29beb8,0x62c1ed,0x733cb3][i],0,.04,-6,70,.06,6)
+  }else pieza(0x32bcdc,0,.04,-6,24,.06,6)
   for(const s of [-1,1]){
   for(let j=-9;j<=-3;j+=2) pieza(madera,s*1.72,.52,j,.22,1,.22)
   pieza(madera,s*1.72,.89,-6,.17,.17,6.3)
   }
-  if(i===0){
-    for(const s of [-1,1]){
-      for(let j=0;j<8;j++){
-        pieza(0x718ea5,s*(3+5*j),0,-34-Math.random()*6,9,16+Math.random()*18,10,cono)
-      }
-      for(let j=0;j<100;j++){
-        const x=s*(8+Math.random()*21),z=Math.random()*39-25
-        if(Math.abs(z+6)<3) continue
-        const k=.65+Math.random()*.8
-        sombra(x,z,k*1.55)
-        pieza(madera,x,k,z,.45,k*2,.45)
-        for(let a=0;a<3;a++){
-          const r=k*(1.7-a*.3)
-          pieza([0x106353,0x188465,0x3da462][a],x,(2.3+a)*k,z,r,k*3,r,cono)
-        }
-      }
-      for(let j=0;j<240;j++){
-        const x=s*(2.15+Math.random()*6),z=Math.random()*28-19
-        if(Math.abs(z+6)<3){
-          pieza(0x93ebfc,x,.079,z,.5,.01,.06)
-        }else{
-          pieza(j%5?0x548d35:j%2?0xffda47:0xfffaf3,x,.12,z,.095,.25,.095,j%5?cono:roca)
-        }
-      }
-    }
-    // Fortaleza y estandartes
-    pieza(piedra,0,2,-21,14,4,2)
-    pieza(madera,0,1.6,-19.95,3,3.2,.2)
-    for(let i=-6;i<=6;i++) pieza(piedra,i,4.3,-21,.65,.7,2)
-    for(const x of [-6,0,6]){
-      const h=x?6:9,z=x?-20:-24
-      pieza(piedra,x,h/2,z,1.85,h,1.85,tubo)
-      pieza(0x937d79,x,h-.3,z,2,.5,2,tubo)
-      pieza(techo,x,h+1.8,z,2.25,4,2.25,cono)
-      pieza(madera,x,h+4,z,.09,2,.09)
-      pieza(0xc12d48,x+.76,h+4.55,z,1.5,.78,.06)
-      pieza(0x28334a,x,h-1.6,z+1.84,.48,1.4,.1)
-    }
-    for(const x of [-3,3]){
-      pieza(0xbb2446,x,2.75,-19.9,1.2,2.7,.1)
-      pieza(oro,x,3,-19.81,.55,.55,.1).rotation.z=.785
-    }
-  }else{
+  if(i!==0){
     const hielo=i===2, arena=i===1
     const sol=arena?0xfff2ad:hielo?0xfdfcff:0xff99ce
     pieza(sol,9,12,-32,3,3,3,roca)
@@ -270,25 +233,42 @@ const mundos=regiones.map((r,i)=>{
   paisaje(i,r)
   grupo.add(persona(true,i).grupo)
   agrupar(grupo)
+  if(!i)actualizar=valle(T,grupo,pieza,agrupar,{caja,cono,tubo,roca})
   escena.add(grupo)
   return grupo
 })
 export function cambiar(i){
+  alba=i===0
   mundos.forEach((g,n)=>g.visible=n===i)
   escena.background.set(regiones[i].cielo)
   escena.fog.color.set(regiones[i].niebla)
   heroe.grupo.rotation.y=0
 }
 
+const bruma=new T.Color(0x427968),penumbra=new T.Color(0x272345)
 export function dibujar(x,z,dx,dz,t){
-  const y=z<=-2.6&&z>=-9.4 ? .18 : 0
+  if(alba){
+    actualizar(x,z,t)
+    const cueva=T.MathUtils.smoothstep(-x,38,50)
+    const sombra=T.MathUtils.smoothstep(-x,10,24)*(1-T.MathUtils.smoothstep(-z,5,20))
+    escena.fog.density=.026+.024*sombra+.046*cueva
+    escena.fog.color.set(0xc5ebf9).lerp(bruma,sombra).lerp(penumbra,cueva)
+    escena.background.copy(escena.fog.color)
+  }else escena.fog.density=.026
+  const puente=z<=-2.6&&z>=-9.4&&(!alba||Math.abs(x)<2)
+  const y=(alba?altura(x,z):0)+(puente ? .18 : 0)
   const paso=dx||dz?Math.sin(t*.013):0
   heroe.grupo.position.set(x,y+.05*Math.abs(paso),z)
   suelo.position.set(x,y+.035,z)
   if(dx||dz) heroe.grupo.rotation.y=Math.atan2(-dx,-dz)
   heroe.botas[0].rotation.x=paso*.62
   heroe.botas[1].rotation.x=-paso*.62
-  cam.position.set(x*.83,3.65,z+5)
-  cam.lookAt(x*.9,1.35,z-3)
+  if(alba){
+    cam.position.set(x,y+4.65,z+6)
+    cam.lookAt(x,y+1.18,z-3)
+  }else{
+    cam.position.set(x*.83,3.65,z+5)
+    cam.lookAt(x*.9,1.35,z-3)
+  }
   motor.render(escena,cam)
 }

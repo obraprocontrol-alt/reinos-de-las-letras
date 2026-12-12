@@ -57,3 +57,11 @@ main .palabra{font-size:18px;min-width:42%}
 @media(max-height:500px) and (min-width:660px){
  #objetivo{top:12px;max-width:33%;left:55%}
 }
+.atlas{width:100%;max-height:26vh;background:radial-gradient(ellipse at 68% 25%,#447561,#173b39);border:1px solid #d8bc75;border-radius:14px}
+.lugares{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lugares button{margin:0;padding:7px 3px;font-size:15px}
+.lugares span{display:block;font-size:13px;color:#544431}
+dialog:has(.atlas) p{font-size:15px;margin:8px 0}
+#senderos{background:#a5eac5}
+#cerrar{z-index:2}
+@media(max-width:370px){.lugares{grid-template-columns:1fr}}

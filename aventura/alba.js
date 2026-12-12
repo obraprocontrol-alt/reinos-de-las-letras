@@ -1,0 +1,74 @@
+// El norte corresponde a Z negativa. El mismo relieve alimenta el suelo y las colisiones.
+export const zonas=[
+  {nombre:'Aldea del Alba',x:0,z:6,color:0x91bf59,guia:'Inés, la panadera',rival:'Rata del molino',
+    pista:'Busca las flores blancas al este de los puestos.',
+    retos:[['¿Qué ingrediente empieza por H?','Harina','Azúcar','Leche'],['¿Qué palabra rima con pan?','Flan','Pera','Taza']]},
+  {nombre:'Bosque profundo',x:-26,z:4,color:0x347856,guia:'Silva, la rastreadora',rival:'Lobo de zarzas',
+    pista:'Sigue las setas azules al noroeste hasta el paso de las raíces.',
+    retos:[['Ordena las sílabas del animal que deja huellas. LO · BO','Lobo','Bolo','Lomo'],['¿Qué animal tiene tres sílabas?','Ardilla','Zorro','Ciervo']]},
+  {nombre:'Cascadas',x:-26,z:-22,color:0x67aa84,guia:'Nilo, el barquero',rival:'Serpiente de espuma',
+    pista:'Una roca partida al oeste del agua guarda un brillo dorado.',
+    retos:[['Completa la bitácora. El agua ___ por la roca.','cae','caen','caer'],['¿Qué palabra significa lo mismo que arroyo?','Riachuelo','Puente','Lluvia']]},
+  {nombre:'Cuevas',x:-52,z:-22,color:0x484662,guia:'Ónix, el minero',rival:'Murciélago de tinta',
+    pista:'Busca el cristal violeta del fondo, al oeste.',
+    retos:[['Lee el eco al revés. ASOR','Rosa','Roca','Sopa'],['¿Qué palabra tiene la Ñ?','Estaño','Piedra','Carbón']]},
+  {nombre:'Ruinas antiguas',x:26,z:-22,color:0xb4ae69,guia:'Iria, la cronista',rival:'Gólem de arcilla',
+    pista:'La columna caída del sureste señala una senda de flores.',
+    retos:[['Reconstruye la inscripción. TEM · ___','PLO','BLO','POL'],['¿Qué palabra significa lo contrario de antiguo?','Nuevo','Viejo','Remoto']]},
+  {nombre:'Castillo',x:0,z:-24,color:0x829881,guia:'Leonor, la heralda',rival:'Caballero hueco',
+    pista:'Inspecciona el extremo oeste de la muralla.',
+    retos:[['Elige la orden correcta. Las puertas ___ abiertas.','están','está','estar'],['Completa el mensaje. Ayer la reina ___ al castillo.','llegó','llegará','llegan']]}
+]
+export const caminos=[
+  [[0,8],[0,-25]], [[0,6],[-10,6],[-18,2],[-26,4]],
+  [[-26,4],[-30,-6],[-25,-14],[-26,-22]],
+  [[-52,-22],[-43,-19],[-35,-23],[-26,-22],[-16,-19],[0,-24],[14,-27],[26,-22]],
+  [[0,6],[14,4],[24,-4],[21,-13],[26,-22]]
+]
+export const secretos=[
+  [[-26,4],[-36,7],[-46,0],[-52,-10],[-52,-22]],
+  [[26,-22],[34,-17],[35,-8],[24,-4]]
+]
+export const tesoros=[[13,9],[-44,1],[-34,-28],[-59,-26],[35,-10],[-8,-30]]
+const guias=[[-7,4],[-29,1],[-30,-24],[-56,-22],[28,-27],[-4,-28]]
+const rivales=[[8,4],[-22,6],[-21,-21],[-49,-26],[22,-19],[4,-21]]
+export const puntos=zonas.flatMap(({x,z,guia,rival},i)=>[
+  {x:guias[i][0],z:guias[i][1],i,tipo:'Misión',nombre:guia},
+  {x:rivales[i][0],z:rivales[i][1],i,tipo:'Desafiar',nombre:rival},
+  {x:tesoros[i][0],z:tesoros[i][1],i,tipo:'Descubrir',nombre:'Reliquia del Alba'}
+])
+export function sector(x,z){
+  let mejor=Infinity,n=0
+  zonas.forEach((p,i)=>{
+    const d=(x-p.x)**2+(z-p.z)**2
+    if(d<mejor){mejor=d;n=i}
+  })
+  return n
+}
+function rampa(t){
+  t=Math.max(0,Math.min(1,t))
+  return t*t*(3-2*t)
+}
+export function altura(x,z){
+  const norte=rampa((-z-10)/12)
+  const oeste=rampa((-x-8)/14)
+  const este=rampa((x-10)/14)
+  return norte*(3+2*oeste+3*este)+oeste*1.6-10*rampa((-x-33)/16)
+    +.65*Math.sin(x*.4)*Math.cos(z*.35)*(oeste+este)
+}
+export function distancia(x,z,rutas){
+  let d=Infinity
+  for(const ruta of rutas)for(let k=1;k<ruta.length;k++){
+    const [a,b]=ruta[k-1],u=ruta[k][0]-a,v=ruta[k][1]-b
+    const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
+    d=Math.min(d,(x-a-t*u)**2+(z-b-t*v)**2)
+  }
+  return Math.sqrt(d)
+}
+export const barreras=[]
+export function transitable(x,z){
+  if(x< -61||x>38||z< -33||z>12)return false
+  if(x< -37&&z> -13&&distancia(x,z,secretos)>3)return false
+  if(z< -2.6&&z> -9.4&&Math.abs(x)<12&&Math.abs(x)>1.25)return false
+  return !barreras.some(([a,b,w,h])=>Math.abs(a-x)<w&&Math.abs(b-z)<h)
+}
