@@ -221,3 +221,55 @@ Las entradas usan transiciones entre estancias. El mobiliario y las
 colisiones son aproximados. Puede notarse el recorte temporal de objetos
 cercanos o de una pared al girar en un interior. No se añaden reinos,
 zonas educativas ni requisitos de progreso.
+
+## Pronunciación y pantalla
+
+### Causa y alcance
+
+En Montañas se enviaba al sintetizador la pista impresa en mayúsculas con
+puntos medios. La aventura especificaba el idioma de la emisión sin elegir
+una voz de la lista. Ahora se selecciona la voz explícitamente al tocar cada
+botón. Se prefieren México, otras voces de América Latina
+y después otras voces españolas. A igualdad de región se prioriza la voz
+local. Las emisiones se cancelan al repetir, cambiar de ejercicio o cerrar.
+La pausa de referencia entre fragmentos es de 300 ms tras terminar cada
+emisión y se adapta al ritmo. Se conserva el intervalo de 0,5 a 1,25.
+
+La imagen 3D usa las dimensiones CSS del espacio visible, separadas del
+límite interno de 1,55 millones de píxeles. Al cambiar el tamaño, la
+orientación o el área visible, la proyección y el búfer se actualizan
+juntos antes de dibujar el siguiente fotograma.
+
+### Reproducción de las pruebas
+
+Desde la raíz, ejecutar `node pruebas/voz.mjs` con Node 24.
+Se verifican los 27 nombres de letras, la reconstrucción de 39 ejemplos
+del bosque, 8 retos de sílabas, 8 de palabras, 8 frases y las 12 misiones
+del Alba. Se comprueban también acentos, caracteres permitidos, orden de
+preferencia de voces y ausencia de voz española.
+
+Con el servidor HTTP activo, ejecutar `python pruebas/voz_pantalla.py`
+y `MOTOR=webkit python pruebas/voz_pantalla.py` con Playwright.
+Se puede definir JUEGO para indicar la URL completa. Se usó el puerto
+8103. Estas pruebas usan WebGL real y simulan las voces para registrar
+las llamadas, incluida una lista que al principio solo tiene inglés.
+Se comprueban en ambos motores los límites del lienzo y del viewport
+WebGL a doble densidad en 1024 × 768, 768 × 1024, 844 × 390, 390 × 844
+y 667 × 320. También se prueban selección tardía de es-MX, velocidad,
+repetición, cancelación y las secuencias cum/bre, la/go, ro/ca y pi/co.
+Se corrigió una colisión de nombres en el cierre del navegador del guion.
+
+### Validación pendiente en Safari de iPad
+
+WebKit de Linux no reproduce el motor de voz de iPadOS. Las verificaciones
+de texto no acreditan calidad acústica. En el iPad, abrir Ajustes y revisar
+el nombre y la región de la voz. Tocar Probar voz para oír las cuatro
+palabras, volver a probar a velocidad reducida y contrastar con Por sílabas
+en el campamento de Montañas. En el campamento del bosque, revisar Escuchar
+letra con las 27 opciones, incluida la Ñ. Probar también las frases antes
+y después de acertar. Girar el dispositivo con Safari abierto y comprobar
+los bordes derecho e inferior con las barras visibles y ocultas.
+
+En una comprobación adicional con la API sin sustituir, WebKit Linux
+enumeró cuatro voces en-US y ninguna española. Ajustes mantuvo el aviso
+de falta de voz española incluso después de pulsar Probar voz.

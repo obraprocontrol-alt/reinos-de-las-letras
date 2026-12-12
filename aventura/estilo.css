@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:#173337;color:#fff9e6;font:600 17px/1.45 system-ui;user-select:none;--panel:#112839ed;--oro:#ffda86}
-canvas{position:fixed;inset:0;z-index:-1;display:block;pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;width:100dvw;height:100dvh;z-index:-1;display:block;pointer-events:none}
 header,footer{position:fixed;left:4%;right:4%;display:flex;gap:10px;align-items:center}
 header{top:max(4%,env(safe-area-inset-top))}
 #mapa,button,#objetivo,dialog,#pad,aside{color:inherit;background:var(--panel);border:1px solid #ffebac80;border-radius:18px;box-shadow:0 4px 0 #0d212b55}
@@ -93,3 +93,8 @@ dialog main .destino{width:calc(100% - 10px)}
  dialog{padding:9px}
  main label{padding:5px}
 }
+
+.voces{margin:8px 0}
+.voces button{background:#22465b;color:white;font-size:16px;min-height:44px}
+.alto .voces button{background:black;border:2px solid white}
+.aviso-voz:not(:empty){font-size:14px;line-height:1.45;margin:5px;color:var(--oro)}

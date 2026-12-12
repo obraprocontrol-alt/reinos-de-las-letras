@@ -18,15 +18,28 @@ const sol=new T.DirectionalLight(0xffebbf,2.1)
 sol.position.set(6,12,5)
 escena.add(sol)
 
+// El tamaño visible lo decide CSS. La resolución interna tiene un límite
+// independiente para que el presupuesto de píxeles no reduzca el área visible.
+const lienzo=motor.domElement
+let pendiente=true,ancho=0,alto=0,densidad=0
 function ajustar(){
-  cam.aspect=innerWidth/innerHeight
+  pendiente=false
+  const {width:w,height:h}=lienzo.getBoundingClientRect()
+  if(!w||!h){pendiente=true;return}
+  const ratio=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1550000/(w*h)))
+  if(w===ancho&&h===alto&&densidad===ratio)return
+  ancho=w
+  alto=h
+  densidad=ratio
+  cam.aspect=w/h
   cam.fov=cam.aspect<.8?68:53
   cam.updateProjectionMatrix()
-  motor.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(1550000/(innerWidth*innerHeight))))
-  motor.setSize(innerWidth,innerHeight)
+  motor.setDrawingBufferSize(w,h,ratio)
 }
-addEventListener('resize',ajustar)
-ajustar()
+const solicitarAjuste=()=>{pendiente=true}
+for(const evento of ['resize','orientationchange','pageshow'])addEventListener(evento,solicitarAjuste)
+window.visualViewport?.addEventListener('resize',solicitarAjuste)
+if(window.ResizeObserver)new ResizeObserver(solicitarAjuste).observe(lienzo)
 
 const caja=new T.BoxGeometry(), cono=new T.ConeGeometry(1,1,8)
 const roca=new T.DodecahedronGeometry(), tubo=new T.CylinderGeometry(1,1,1,12)
@@ -272,6 +285,7 @@ export function cambiar(i){
 
 const bruma=new T.Color(0x427968),penumbra=new T.Color(0x272345)
 export function dibujar(x,z,dx,dz,t){
+  if(pendiente)ajustar()
   const dentro=interior.id>=0
   const torre=interior.id===6||interior.id===7
   estancia3D.sala.visible=dentro
