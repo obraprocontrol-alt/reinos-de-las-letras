@@ -148,3 +148,23 @@ joystick de la mirada para poder caminar y girar a la vez. Orientar la
 marcha en función de la vista, suavizar el giro y evitar obstrucciones.
 Incluir sensibilidad ajustable, controles de ratón y soporte táctil
 para Safari en iPad. Conservar los botones y el progreso.
+
+## 15. Mejora gráfica y exploración del Bosque del Alba
+
+Se mantiene el alcance de seis zonas. Los interiores y los miradores
+pertenecen a edificios existentes. Conservar el estilo low poly, la cámara
+orbital, la compatibilidad táctil, la accesibilidad y los avances educativos.
+Durante las pruebas todas las zonas y entradas están disponibles sin pago.
+
+- Ampliar la superficie conectada a pie con colinas, pendientes, rutas
+  curvadas, caminos secundarios y desvíos secretos. Variar vegetación,
+  raíces, flores y rocas según el entorno.
+- Mejorar personajes, árboles, arquitectura, fauna y criaturas. Evaluar GLB
+  ligeros compatibles con un futuro uso comercial. Ver MODELOS.md.
+- Diferenciar reposo, marcha y carrera. Mantener al personaje visible al
+  girar la cámara y al subir o bajar pendientes.
+- Abrir las casas y el castillo a la exploración. Incorporar puertas,
+  patio, habitaciones, torres, agua animada, túneles iluminados y ruinas
+  con pasadizos y tramos derrumbados.
+- Mantener los menús accesibles en pantallas pequeñas con texto espaciado.
+  No integrar esta revisión en producción sin aprobación.

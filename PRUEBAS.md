@@ -175,3 +175,49 @@ restablece la orientación y el zoom. Se conserva la sensibilidad.
   interacción táctil con Ajustes, Centrar y el selector de seis zonas.
   La pinza simultánea con el joystick se simuló en Chromium. Queda por
   validar en Safari de un iPad físico, incluidos los gestos del sistema.
+
+## Alba inmersivo
+
+Partida desde b235d2a en desarrollo/cuatro-regiones. Se mantienen las seis
+zonas. El mapa distingue caminos secundarios por trazos y entradas por casas
+doradas. Acercarse al frente de las casas. Pulsar Entrar o E y, desde
+dentro, acercarse a la puerta sur para salir. El portón del patio se abre
+automáticamente. Las torres tienen acceso por el lado del patio. La puerta
+del fondo conduce al salón y las dos puertas laterales del salón a sus
+habitaciones. Las transiciones cambian el espacio de juego, sin animación
+de escaleras. Las dos torres ofrecen vistas del exterior.
+
+### Comprobaciones locales
+
+Se usó un servidor HTTP en el puerto 8101 y un directorio temporal para
+capturas. Para las pruebas parametrizadas, definir JUEGO como
+http://127.0.0.1:8101/aventura3d.html. No se necesita CDN para la aventura.
+
+- alba.py. En la cuadrícula de 0,5 unidades desde la aldea, 18 848
+  posiciones exteriores conectadas frente a las 12 793 registradas
+  previamente (+47,3 %). Es una estimación de superficie por muestreo.
+  Las seis zonas y los 18 encuentros son alcanzables. Se revisaron las
+  capturas para ajustar la separación de las setas y nivelar el patio.
+- interiores.py. Búsqueda de rutas a pie y simulación de las teclas desde
+  la aldea. Se sustituyó el dibujo continuo por capturas a demanda.
+  Pasaron entradas y salidas de las cinco casas, salón, biblioteca,
+  cámara de los mapas y ambas torres. El saldo no cambió. Se corrigió en
+  la prueba una posición obsoleta al volver al inicio por el mapa.
+- camara.py. Una pendiente reducía el radio de visión a 1,30. Se ajustó
+  el ángulo mínimo según el perfil del suelo. La prueba pasó después con
+  radio 4,27 en ese punto, incluidos giro, zoom, multitáctil y ajustes.
+- misiones.py. Los 18 encuentros conservan pagos únicos y progreso tras
+  recargar. Pasaron también regiones.py y el recorrido original de
+  recorrido.py adaptado al puerto 8101 con espera de hasta 30 segundos.
+- webkit.py. WebKit 26.5 en Linux cargó las dos especies GLB. Se comprobaron
+  los ángulos de giro, el centrado y el acceso al final de Ajustes, perfil,
+  mapa y atlas con espaciado ampliado en 1024 × 768, 390 × 844 y 667 × 320.
+
+### Límites
+
+Pendientes las mediciones de FPS, memoria y temperatura en Safari en un
+iPad físico. Los animales se desplazan por recorridos breves sin interacción.
+Las entradas usan transiciones entre estancias. El mobiliario y las
+colisiones son aproximados. Puede notarse el recorte temporal de objetos
+cercanos o de una pared al girar en un interior. No se añaden reinos,
+zonas educativas ni requisitos de progreso.

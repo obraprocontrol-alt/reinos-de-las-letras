@@ -19,16 +19,37 @@ export const zonas=[
     pista:'Inspecciona el extremo oeste de la muralla.',
     retos:[['Elige la orden correcta. Las puertas ___ abiertas.','están','está','estar'],['Completa el mensaje. Ayer la reina ___ al castillo.','llegó','llegará','llegan']]}
 ]
+// Dos pasadas de corte de esquinas mantienen los extremos de cada ruta.
+function curvar(ruta){
+  for(let j=0;j<2;j++){
+    const curva=[ruta[0]]
+    for(let i=1;i<ruta.length;i++){
+      const [x,z]=ruta[i-1],[u,v]=ruta[i]
+      curva.push([.75*x+.25*u,.75*z+.25*v],[.25*x+.75*u,.25*z+.75*v])
+    }
+    curva.push(ruta.at(-1))
+    ruta=curva
+  }
+  return ruta
+}
 export const caminos=[
-  [[0,8],[0,-25]], [[0,6],[-10,6],[-18,2],[-26,4]],
-  [[-26,4],[-30,-6],[-25,-14],[-26,-22]],
-  [[-52,-22],[-43,-19],[-35,-23],[-26,-22],[-16,-19],[0,-24],[14,-27],[26,-22]],
-  [[0,6],[14,4],[24,-4],[21,-13],[26,-22]]
-]
+  [[0,8],[0,-25]], [[0,6],[-10,7],[-18,1],[-26,4]],
+  [[-26,4],[-32,-6],[-24,-14],[-26,-22]],
+  [[-52,-22],[-43,-17],[-35,-24],[-26,-22],[-16,-18],[0,-24],[14,-28],[26,-22]],
+  [[0,6],[15,5],[26,-4],[19,-14],[26,-22]]
+].map(curvar)
+export const secundarios=[
+  [[-26,4],[-22,14],[-11,16],[0,9],[13,15],[25,10],[36,5],[32,-13],[26,-22]],
+  [[-52,-22],[-57,-9],[-49,1],[-51,12],[-37,14],[-26,4]],
+  [[-37,-22],[-39,-32],[-29,-36],[-15,-33],[-12,-23]],
+  [[13,4],[15,-7],[11,-12],[0,-14]],
+  [[0,6],[8,6],[10,2]],[[0,6],[-7,6],[-9,2]]
+].map(curvar)
 export const secretos=[
-  [[-26,4],[-36,7],[-46,0],[-52,-10],[-52,-22]],
-  [[26,-22],[34,-17],[35,-8],[24,-4]]
-]
+  [[-26,4],[-36,8],[-46,0],[-52,-10],[-52,-22]],
+  [[26,-22],[34,-17],[35,-8],[24,-4]],
+  [[-52,-22],[-58,-26],[-55,-34],[-45,-35],[-37,-30],[-36,-22]]
+].map(curvar)
 export const tesoros=[[13,9],[-44,1],[-34,-28],[-59,-26],[35,-10],[-8,-30]]
 const guias=[[-7,4],[-29,1],[-30,-24],[-56,-22],[28,-27],[-4,-28]]
 const rivales=[[8,4],[-22,6],[-21,-21],[-49,-26],[22,-19],[4,-21]]
@@ -53,7 +74,9 @@ export function altura(x,z){
   const norte=rampa((-z-10)/12)
   const oeste=rampa((-x-8)/14)
   const este=rampa((x-10)/14)
-  return norte*(3+2*oeste+3*este)+oeste*1.6-10*rampa((-x-33)/16)
+  const lomas=rampa((z-7)/9)+rampa((-z-27)/10)+rampa((Math.abs(x)-16)/15)*rampa((z+23)/13)
+  const relieve=(1.45*Math.sin(x*.27+z*.17)+1.2*Math.cos(z*.34-x*.13)+.36*Math.sin(x*.62-z*.54))*lomas
+  return relieve*rampa((Math.abs(x)-3)/7)+norte*(3+2*oeste+3*este)+oeste*1.6-10*rampa((-x-33)/16)
     +.65*Math.sin(x*.4)*Math.cos(z*.35)*(oeste+este)
 }
 export function distancia(x,z,rutas){
@@ -67,8 +90,8 @@ export function distancia(x,z,rutas){
 }
 export const barreras=[]
 export function transitable(x,z){
-  if(x< -61||x>38||z< -33||z>12)return false
-  if(x< -37&&z> -13&&distancia(x,z,secretos)>3)return false
+  if(x< -64||x>41||z< -38||z>17)return false
+  if(x< -60&&z> -10)return false
   if(z< -2.6&&z> -9.4&&Math.abs(x)<12&&Math.abs(x)>1.25)return false
   return !barreras.some(([a,b,w,h])=>Math.abs(a-x)<w&&Math.abs(b-z)<h)
 }

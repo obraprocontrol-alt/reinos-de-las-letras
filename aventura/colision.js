@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'
+import * as T from './lib/three.js'
 import {vista} from './camara.js'
 import {altura} from './alba.js'
 
@@ -66,9 +66,17 @@ function barrer(lista,distancia){
 }
 export function colocar(cam,x,y,z,t){
   const {giro,elevacion,distancia}=vista
-  const horizontal=Math.cos(elevacion)
+  // Elevar la órbita en pendientes antes de acercarla al cuerpo.
+  let angulo=elevacion
+  if(region===0){
+    for(let d=.3;d<=3.3;d+=.3){
+      const terreno=altura(x+Math.sin(giro)*d,z+Math.cos(giro)*d)
+      angulo=Math.max(angulo,Math.atan2(terreno-y-.83,d))
+    }
+  }
+  const horizontal=Math.cos(angulo)
   rayo.origin.set(x,y+1.36,z)
-  rayo.direction.set(Math.sin(giro)*horizontal,Math.sin(elevacion),Math.cos(giro)*horizontal)
+  rayo.direction.set(Math.sin(giro)*horizontal,Math.sin(angulo),Math.cos(giro)*horizontal)
   tapando.clear()
   let limite=barrer(comunes,distancia)
   limite=barrer(cercanos(x,z),limite)
