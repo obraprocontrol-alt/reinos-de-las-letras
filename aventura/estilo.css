@@ -65,3 +65,17 @@ dialog:has(.atlas) p{font-size:15px;margin:8px 0}
 #senderos{background:#a5eac5}
 #cerrar{z-index:2}
 @media(max-width:370px){.lugares{grid-template-columns:1fr}}
+
+/* La superficie de giro queda detrás del HUD. Solo los botones capturan toques. */
+#mirar{position:fixed;inset:0;touch-action:none;cursor:grab;-webkit-touch-callout:none}
+#mirar:active{cursor:grabbing}
+header,aside{pointer-events:none}
+header button{pointer-events:auto}
+body{overscroll-behavior:none}
+#pad{touch-action:none;-webkit-touch-callout:none}
+dialog{overflow:hidden;max-height:90vh;max-height:90dvh;padding:16px}
+dialog[open]{display:flex;flex-direction:column}
+dialog h2{flex:none;margin:8px 40px 14px;overflow-wrap:anywhere}
+dialog main{overflow:auto;overscroll-behavior:contain;min-height:0;padding:5px;overflow-wrap:anywhere;touch-action:pan-y}
+main input[type=range]{display:block;width:90%;margin:12px auto;touch-action:pan-y}
+@media(max-height:480px){dialog{padding:8px;max-height:94vh}dialog h2{font-size:19px;margin:8px 46px 12px}}

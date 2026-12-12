@@ -1,3 +1,4 @@
+import {enlazarCamara,ajustarSensibilidad,actualizarVista,cancelarCamara,centrar,relativo,orientar} from './camara.js'
 import {puntos,sector,zonas,caminos,tesoros,transitable} from './alba.js'
 import {regiones} from './regiones.js'
 import {ambiente,iniciar,efecto} from './audio.js'
@@ -7,7 +8,7 @@ import {letras,reto,hablar} from './letras.js'
 const $=id=>document.getElementById(id)
 const modal=document.querySelector('dialog'), panel=document.querySelector('main')
 const clave='reinos-3d-pruebas-v1'
-const inicial={hallazgos:[],sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
+const inicial={sensibilidad:1,hallazgos:[],sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
 let jugador=JSON.parse(JSON.stringify(inicial))
 try{Object.assign(jugador,JSON.parse(localStorage.getItem(clave)))}catch{}
 function guardar(){
@@ -19,29 +20,51 @@ function guardar(){
   try{localStorage.setItem(clave,JSON.stringify(jugador))}catch{}
 }
 guardar()
+enlazarCamara($('mirar'))
+ajustarSensibilidad(jugador.sensibilidad)
+let dedoPad=null
 let x=0,z=6,ax=0,az=0,rapido=false,zona=''
 const teclas=new Set()
-function parar(){
-  teclas.clear()
+function pararPad(){
+  dedoPad=null
   ax=az=0
   document.querySelector('b').style.transform=''
+}
+function parar(){
+  teclas.clear()
+  pararPad()
+  cancelarCamara()
 }
 function abrir(titulo,html){
   parar()
   $('titulo').textContent=titulo
   panel.innerHTML=html
   if(!modal.open) modal.showModal()
+  panel.scrollTop=0
 }
 $('cerrar').onclick=()=>modal.close()
 modal.onclose=()=>window.speechSynthesis?.cancel()
 $('ajustes').onclick=()=>{
   abrir('Ajustes',`
    <label><input type="checkbox" id="sonido"> Música y efectos</label>
+   <label>Giro de cámara · <output id="factor"></output>
+    <input type="range" id="sensibilidad" min=".3" max="2.5" step=".1"></label>
+   <button id="centrar">Centrar cámara</button>
    <label>Velocidad de voz <input id="ritmo" type="range" min=".5" max="1.25" step=".05" value="${jugador.ritmo}"></label>
    <label><input type="checkbox" id="alto"> Alto contraste</label>
    <label><input type="checkbox" id="espacio"> Más espacio entre letras</label>
-   <p>Arrastra el círculo para caminar. Pulsa Correr para cambiar de velocidad.</p>
+   <p>Arrastra el círculo para caminar. Pulsa Correr para cambiar de velocidad. Desliza a la derecha del joystick para mirar. Junta o separa dos dedos para ajustar el zoom. Con ratón, arrastra y usa la rueda. Pulsa R para mirar al norte.</p>
    <button id="reset">Reiniciar progreso</button>`)
+  $('sensibilidad').value=jugador.sensibilidad
+  const factor=()=>$('factor').textContent=Math.round(100*jugador.sensibilidad)+' %'
+  factor()
+  $('sensibilidad').oninput=e=>{
+    jugador.sensibilidad=Number(e.target.value)
+    ajustarSensibilidad(jugador.sensibilidad)
+    factor()
+    guardar()
+  }
+  $('centrar').onclick=()=>{centrar();modal.close()}
   $('ritmo').oninput=e=>{jugador.ritmo=Number(e.target.value);guardar()}
   for(const id of ['alto','espacio','sonido']){
     $(id).checked=jugador[id]
@@ -79,6 +102,7 @@ function viajar(n){
   region=regiones[n]
   nombre.textContent=region.nombre
   document.title='Reinos de las Letras · '+region.nombre
+  centrar()
   cambiar(n)
   ambiente(region,jugador.sonido)
   x=0
@@ -127,6 +151,7 @@ function atlas(){
     <p>${zonas[actual].nombre} · ${zonas[actual].pista}</p>
     <button id="reinos">Ver los cuatro reinos</button>`)
   panel.querySelectorAll('.lugares button').forEach((b,i)=>b.onclick=()=>{
+    centrar()
     x=zonas[i].x
     z=zonas[i].z
     parar()
@@ -250,6 +275,7 @@ $('correr').onclick=()=>{
 }
 addEventListener('keydown',e=>{
   if(modal.open)return
+  if(e.code==='KeyR'){centrar();return}
   if(e.code==='KeyB'&&!indice){atlas();return}
   if(e.code==='KeyM'){mapa();return}
   teclas.add(e.code)
@@ -257,10 +283,17 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>teclas.delete(e.code))
 addEventListener('blur',parar)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)parar()})
+addEventListener('orientationchange',parar)
 const pad=$('pad')
-pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.onpointermove(e)}
+pad.onpointerdown=e=>{
+  if(dedoPad!==null||e.button!==0)return
+  pad.setPointerCapture(e.pointerId)
+  dedoPad=e.pointerId
+  pad.onpointermove(e)
+}
 pad.onpointermove=e=>{
-  if(!pad.hasPointerCapture(e.pointerId))return
+  if(e.pointerId!==dedoPad)return
   const r=pad.getBoundingClientRect()
   const a=e.clientX-r.x-r.width/2,b=e.clientY-r.y-r.height/2
   const radio=Math.max(30,Math.hypot(a,b))
@@ -268,7 +301,7 @@ pad.onpointermove=e=>{
   az=b/radio
   pad.firstChild.style.transform=`translate(${ax*28}px,${az*28}px)`
 }
-pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=parar
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===dedoPad)pararPad()}
 
 const pulsa=(a,b)=>Number(teclas.has(a)||teclas.has(b))
 export function libre(a,b){
@@ -287,8 +320,10 @@ function cuadro(t){
   const dt=Math.min(.1,(t-antes)/1000)
   antes=t
   if(!modal.open){
-    const dx=ax+pulsa('KeyD','ArrowRight')-pulsa('KeyA','ArrowLeft')
-    const dz=az+pulsa('KeyS','ArrowDown')-pulsa('KeyW','ArrowUp')
+    actualizarVista(dt)
+    const lateral=ax+pulsa('KeyD','ArrowRight')-pulsa('KeyA','ArrowLeft')
+    const frontal=az+pulsa('KeyS','ArrowDown')-pulsa('KeyW','ArrowUp')
+    const [dx,dz]=relativo(lateral,frontal)
     const paso=dt*(rapido||pulsa('ShiftLeft','ShiftRight')?6:3)/Math.max(1,Math.hypot(dx,dz))
     if(libre(x+dx*paso,z)) x+=dx*paso
     if(libre(x,z+dz*paso)) z+=dz*paso
@@ -300,7 +335,7 @@ function cuadro(t){
     if(encuentro)zona=encuentro.tipo
     const lugar=!indice&&zonas[sector(x,z)]
     if(lugar&&nombre.textContent!==lugar.nombre)nombre.textContent=lugar.nombre
-    const texto=encuentro?encuentro.nombre:({
+    const indicacion=encuentro?encuentro.nombre:({
       Practicar:'Campamento · '+region.tema,
       Hablar:region.guardian+' · Portal ←   → Jefe',
       Cofre:jugador.cofres[indice]?'Cofre abierto':'Tesoro · Abre el cofre',
@@ -315,6 +350,7 @@ function cuadro(t){
       'Ruinas antiguas':'← Castillo · ↓ Aldea',
       'Castillo':'← Cascadas · ↓ Aldea · Ruinas →'
     })[lugar.nombre]:z< -9?'Portal ←   Guardián   → Jefe':z< -2?'Sigue hasta el guardián':'Campamento ←   Puente ↑   → Tesoro')
+    const texto=orientar(indicacion)
     if($('objetivo').textContent!==texto||$('usar').textContent!==(zona||'Interactuar')){
       $('objetivo').textContent=texto
       $('usar').disabled=!zona

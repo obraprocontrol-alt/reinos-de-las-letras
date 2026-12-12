@@ -144,3 +144,34 @@ no acreditan FPS, memoria, audio ni autonomía en Safari de iPad físico.
 
 También pasó recorrido.py en Chromium con servidor en 8094 y espera máxima
 ampliada a 30 segundos para WebGL por software.
+
+## Cámara libre
+
+Esta sección sustituye las notas anteriores sobre cámara fija y flechas
+orientadas al norte. Los mapas mantienen el norte arriba. Al viajar se
+restablece la orientación y el zoom. Se conserva la sensibilidad.
+
+- Arrastrar sobre el escenario, por ejemplo en el lado derecho. El dedo
+  que inicia el movimiento en el joystick permanece asignado a ese control.
+  Usar otros dos dedos sobre el escenario para el zoom durante la marcha.
+- En computadora, arrastrar con el botón principal y usar la rueda. La tecla R
+  centra la cámara. En Ajustes se puede centrar y cambiar la sensibilidad.
+- Ejecutar pruebas/camara.py con el servidor de la primera sección o con
+  JUEGO apuntando a la URL completa. Usa Chromium y eventos multitáctiles
+  de CDP con un reloj controlado. Se comprobó giro sin mover al héroe,
+  avance según la orientación, giro y pellizco durante la marcha,
+  cancelación, vuelta completa, rueda, centrado, persistencia y acceso al
+  control de reinicio en 667 × 320 con espaciado ampliado.
+- La primera prueba leyó el zoom antes de la entrega de los eventos táctiles.
+  El guion ahora espera a que Chromium entregue el desplazamiento.
+- Se comprobó la retracción ante una casa, la muralla y un árbol. Los
+  volúmenes envolventes son aproximaciones. Al acercarse demasiado se
+  oculta temporalmente la pieza que tapa al personaje. Puede notarse en
+  copas, esquinas o paredes compuestas. No se cambian las colisiones de paso.
+- Pasaron recorrido.py, misiones.py y regiones.py en Chromium local.
+  Se usó el puerto 8096 y hasta 30 segundos de espera para recorrido.py.
+- WebKit 26.5 en Linux con ventana móvil de 1024 × 768 cargó el juego.
+  Se comprobó el cambio de los dos ángulos por arrastre de ratón y la
+  interacción táctil con Ajustes, Centrar y el selector de seis zonas.
+  La pinza simultánea con el joystick se simuló en Chromium. Queda por
+  validar en Safari de un iPad físico, incluidos los gestos del sistema.

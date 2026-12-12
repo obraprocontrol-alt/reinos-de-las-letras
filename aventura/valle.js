@@ -287,8 +287,8 @@ export function valle(T,mundo,pieza,agrupar,formas){
     ultimoX=x
     ultimoZ=z
     for(const b of bloques){
-      const cerca=Math.abs(x-b.x)<b.radio+.56&&b.z>z+.3&&b.z<z+6.5+b.radio
-      b.g.visible=b.radio===0||(!cerca&&Math.abs(b.x-x)<36&&b.z<z+10)
+      // La cámara puede mirar hacia cualquier punto cardinal.
+      b.g.visible=b.radio===0||Math.hypot(b.x-x,b.z-z)<36+b.radio
     }
     for(const {partes,mesh} of visibles){
       let n=0
@@ -304,8 +304,8 @@ export function valle(T,mundo,pieza,agrupar,formas){
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
     }
   }
-  return (x,z,t)=>{
-    if(Math.abs(x-ultimoX)+Math.abs(z-ultimoZ)>.24)recortar(x,z)
+  return (x,z,t,cambios)=>{
+    if(cambios||Math.abs(x-ultimoX)+Math.abs(z-ultimoZ)>.24)recortar(x,z)
     aspas.rotation.z=t*.00045
     moviles.forEach((m,j)=>m.position.y=6.95+.31*Math.sin(t*.005+j))
   }
