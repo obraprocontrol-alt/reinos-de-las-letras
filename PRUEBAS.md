@@ -287,3 +287,7 @@ Con el servidor local activo, establecer JUEGO con la URL de aventura3d.html. Ej
 Para la revisión manual, alternar ambos personajes y la capa, recorrer los senderos del sur hacia el molino, girar la cámara junto a los troncos y regresar del castillo a la plaza. Confirmar el guardado al recargar.
 
 El recorrido visual de las seis zonas terminó sin errores de página. En `camara.py`, el punto inicial estaba a la misma distancia de las nuevas fachadas a ambos lados del camino. Se desplazó el punto de prueba de z=5 a z=4,5 para medir la recuperación gradual del zoom al girar. La distancia pasó de 3,39 a 3,53 en el primer intervalo de 16 ms. Pasaron también el joystick simultáneo con giro, la pinza, la cancelación, la vuelta completa, la rueda, el centrado, la persistencia de sensibilidad y el desplazamiento del menú.
+
+## Joystick táctil en teléfono
+
+Con JUEGO apuntando a aventura3d.html, ejecutar `python pruebas/joystick.py`. En Chromium con eventos táctiles, empujar 32 px hacia arriba y 7 px al lado producía una componente lateral de 0,214. Tras el ajuste se obtiene 0 y avance completo. Se comprobaron 64 combinaciones en 390 × 844 y 844 × 390, con cuatro orientaciones de cámara, reposo, liberación, ejes y diagonal. La prueba lee la salida de movimiento antes de renderizar. Falta comprobar el tacto en un teléfono físico.
