@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinos de las Letras</title>
+<style>
+:root{
+ --bg:#14251f;
+ --panel:#263c32;
+ --gold:#edc477;
+ --size:20px;
+ --space:1px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:#fff8e7;
+ font-family:Arial,sans-serif;
+ font-size:var(--size);
+ letter-spacing:var(--space);
+}
+header{
+ background:#101b17;
+ padding:16px;
+ text-align:center;
+ border-bottom:2px solid var(--gold);
+}
+h1,h2,h3{color:var(--gold)}
+h1{font-size:1.6em}
+main{max-width:850px;margin:auto;padding:16px}
+.panel,.world{
+ background:var(--panel);
+ border:1px solid #8c8058;
+ border-radius:18px;
+ padding:22px;
+ margin:15px 0;
+ text-align:center;
+}
+.world{
+ background:linear-gradient(135deg,#42634b,#243d30);
+}
+button{
+ background:var(--gold);
+ color:#211a10;
+ border:0;
+ border-radius:12px;
+ padding:14px 20px;
+ margin:6px;
+ font:inherit;
+ font-weight:bold;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+button:disabled{opacity:.4;cursor:default}
+.secondary{background:#405d50;color:white}
+input,select{
+ font:inherit;
+ padding:12px;
+ border-radius:10px;
+ max-width:100%;
+}
+.avatar{font-size:76px;margin:12px}
+.monster{font-size:90px}
+.bridge{font-size:36px}
+.locked{opacity:.55}
+.hidden{display:none}
+.stats{
+ display:flex;
+ justify-content:center;
+ gap:16px;
+ flex-wrap:wrap;
+ padding:10px;
+}
+.bar{
+ height:15px;
+ background:#101b17;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0;
+}
+.bar div{
+ height:100%;
+ background:var(--gold);
+ transition:width .3s;
+}
+.option{min-width:95px;font-size:1.4em}
+.message{min-height:55px;line-height:1.5}
+.contrast{
+ --bg:#000;
+ --panel:#111;
+ --gold:#ffff00;
+}
+.contrast .world{background:#111}
+.hit{animation:hit .4s}
+@keyframes hit{
+ 50%{transform:scale(.75) rotate(12deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚔️ Reinos de las Letras</h1>
+<div id="stats" class="stats"></div>
+<nav id="nav" class="hidden">
+<button class="secondary" onclick="map()">🗺️ Mapa</button>
+<button class="secondary" onclick="camp()">🔥 Fogata</button>
+<button class="secondary" onclick="shop()">🛡️ Tienda</button>
+<button class="secondary" onclick="settings()">⚙️ Ajustes</button>
+</nav>
+</header>
+
+<main id="screen"></main>
+
+<script>
+"use strict";
+
+// =================================
+// 1. CONTENIDO EDUCATIVO
+// =================================
+
+const lessons=[
+ {
+  letter:"A",monster:"👹",
+  words:[
+   ["Árbol","🌳","A","E"],
+   ["Avión","✈️","A","O"],
+   ["Araña","🕷️","A","I"],
+   ["Anillo","💍","A","U"]
+  ]
+ },
+ {
+  letter:"B",monster:"👺",
+  words:[
+   ["Barco","🚢","B","D"],
+   ["Ballena","🐋","B","P"],
+   ["Burro","🫏","B","M"],
+   ["Botella","🍼","B","D"]
+  ]
+ },
+ {
+  letter:"C",monster:"🐲",
+  words:[
+   ["Casa","🏠","C","S"],
+   ["Caballo","🐴","C","T"],
+   ["Cama","🛏️","C","P"],
+   ["Conejo","🐇","C","M"]
+  ]
+ },
+ {
+  letter:"D",monster:"👾",
+  words:[
+   ["Dado","🎲","D","B"],
+   ["Delfín","🐬","D","P"],
+   ["Dinosaurio","🦖","D","T"],
+   ["Dedo","☝️","D","B"]
+  ]
+ }
+];
+
+const items=[
+ {id:"sword",name:"Espada de plata",icon:"⚔️",price:500},
+ {id:"shield",name:"Escudo real",icon:"🛡️",price:750},
+ {id:"armor",name:"Armadura dorada",icon:"🥋",price:1500},
+ {id:"crown",name:"Corona legendaria",icon:"👑",price:3000},
+ {id:"dragon",name:"Dragón compañero",icon:"🐉",price:5000}
+];
+
+// =================================
+// 2. JUGADOR Y GUARDADO AUTOMÁTICO
+// =================================
+
+const KEY="reinos-letras-v1";
+
+let player={
+ name:"",
+ avatar:"🧙‍♂️",
+ coins:0,
+ lives:3,
+ energy:0,
+ completed:[],
+ mistakes:{},
+ inventory:[],
+ equipped:"",
+ font:20,
+ spacing:1,
+ contrast:false,
+ voice:true
+};
+
+try{
+ const saved=localStorage.getItem(KEY);
+ if(saved)player={...player,...JSON.parse(saved)};
+}catch(e){}
+
+const screen=document.getElementById("screen");
+
+let mission=0;
+let position=0;
+let questions=[];
+let practice=false;
+let answered=false;
+let powerUsed=false;
+let options=[];
+
+function safe(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(player));
+ }catch(e){}
+ stats();
+}
+
+function stats(){
+ const equipment=items.find(i=>i.id===player.equipped);
+ document.getElementById("stats").innerHTML=player.name?
+ `<span>${player.avatar} ${safe(player.name)}
+ ${equipment?equipment.icon:""}</span>
+ <span>❤️ ${player.lives}/3</span>
+ <span>🪙 ${player.coins}</span>
+ <span>⚡ ${player.energy}/100</span>`:"";
+}
+
+function applySettings(){
+ document.documentElement.style.setProperty(
+  "--size",player.font+"px"
+ );
+ document.documentElement.style.setProperty(
+  "--space",player.spacing+"px"
+ );
+ document.body.classList.toggle(
+  "contrast",player.contrast
+ );
+}
+
+function speak(text,slow=false){
+ if(!player.voice||!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang="es-MX";
+ voice.rate=slow?.65:.95;
+ window.speechSynthesis.speak(voice);
+}
+
+function panel(content){
+ screen.innerHTML=`<section class="panel">${content}</section>`;
+}
+
+// =================================
+// 3. CREACIÓN DEL PERSONAJE
+// =================================
+
+function welcome(){
+ panel(`
+ <div class="avatar">🏰</div>
+ <h2>Comienza tu aventura</h2>
+ <p>Cuatro reinos esperan a un nuevo héroe.</p>
+ <p>Aprende y derrota a los guardianes.</p>
+ <input id="heroName" maxlength="25"
+ placeholder="Nombre del personaje">
+ <h3>Elige tu personaje</h3>
+ <button onclick="createHero('🧙‍♂️')">
+ 🧙‍♂️ Guerrero
+ </button>
+ <button onclick="createHero('🧙‍♀️')">
+ 🧙‍♀️ Guerrera
+ </button>`);
+}
+
+function createHero(avatar){
+ const name=document.getElementById("heroName").value.trim();
+ if(!name){
+  alert("Escribe el nombre de tu personaje.");
+  return;
+ }
+ player.name=name;
+ player.avatar=avatar;
+ save();
+ document.getElementById("nav").classList.remove("hidden");
+ tutorial();
+}
+
+function tutorial(){
+ panel(`
+ <div class="avatar">${player.avatar}</div>
+ <h2>Tu primera aventura</h2>
+ <p>Escucha las palabras y elige la letra correcta.</p>
+ <p>Cada acierto debilita al monstruo y aumenta tu energía.</p>
+ <p>Los errores educativos no te quitarán vidas.</p>
+ <p>Utiliza la fogata para practicar.</p>
+ <button onclick="map()">Comenzar aventura</button>`);
+}
+
+// =================================
+// 4. MAPA DE LOS REINOS
+// =================================
+
+function map(){
+ panel(`
+ <h2>🗺️ Mapa de los reinos</h2>
+ <div class="world">
+ <div class="avatar">🏰</div>
+ <h3>Reino del Abecedario</h3>
+ <p>${player.completed.length} de ${lessons.length}
+ misiones iniciales</p>
+ <div class="bar">
+ <div style="width:${player.completed.length/lessons.length*100}%">
+ </div></div>
+ <button onclick="alphabet()">Entrar al reino</button>
+ </div>
+
+ <div class="bridge">🌉</div>
+ <div class="world locked">
+ <div class="avatar">🌲</div>
+ <h3>Reino de las Palabras</h3>
+ <p>🔒 En desarrollo</p>
+ </div>
+
+ <div class="bridge">🌉</div>
+ <div class="world locked">
+ <div class="avatar">⛰️</div>
+ <h3>Imperio de las Frases</h3>
+ <p>🔒 En desarrollo</p>
+ </div>
+
+ <div class="bridge">🌉</div>
+ <div class="world locked">
+ <div class="avatar">🏯</div>
+ <h3>Reino de las Historias</h3>
+ <p>🔒 En desarrollo</p>
+ </div>
+
+ <div class="world locked">
+ <div class="avatar">💎</div>
+ <h3>Desafíos avanzados</h3>
+ <p>🔒 En desarrollo</p>
+ </div>`);
+}
+
+function alphabet(){
+ panel(`
+ <h2>Reino del Abecedario</h2>
+ <p>Derrota a los guardianes de las letras.</p>
+ ${lessons.map((lesson,i)=>{
+  const done=player.completed.includes(i);
+  const unlocked=i===0||player.completed.includes(i-1);
+  return `
+  <div class="world">
+  <div class="avatar">${lesson.monster}</div>
+  <h2>Letra ${lesson.letter}</h2>
+  <p>${done?"⭐ Completada":unlocked?
+   "Misión disponible":"🔒 Bloqueada"}</p>
+  <button ${unlocked?"":"disabled"}
+  onclick="startMission(${i})">
+  ${done?"Volver a jugar":"Entrar"}
+  </button>
+  </div>`;
+ }).join("")}`);
+}
+
+// =================================
+// 5. MISIONES Y COMBATE EDUCATIVO
+// =================================
+
+function startMission(index){
+ if(index>0&&!player.completed.includes(index-1))return;
+ mission=index;
+ position=0;
+ practice=false;
+ questions=lessons[index].words;
+ player.lives=3;
+ save();
+ question();
+}
+
+function question(){
+ if(position>=questions.length){
+  finish();
+  return;
+ }
+ answered=false;
+ powerUsed=false;
+ const q=questions[position];
+ options=[q[2],q[3]];
+ if(Math.random()<.5)options.reverse();
+
+ panel(`
+ <h2>${practice?"🔥 Entrenamiento":
+ "Guardián de la letra "+lessons[mission].letter}</h2>
+ <p>Desafío ${position+1} de ${questions.length}</p>
+ <div class="monster" id="monster">
+ ${practice?"🔥":lessons[mission].monster}
+ </div>
+ <div class="bar">
+ <div style="width:${100-position/questions.length*100}%">
+ </div></div>
+
+ <div class="avatar">${q[1]}</div>
+ <h3>¿Con qué letra comienza esta palabra?</h3>
+
+ <button class="secondary" onclick="hear(false)">
+ 🔊 Escuchar
+ </button>
+ <button class="secondary" onclick="hear(true)">
+ 🐢 Escuchar lento
+ </button>
+
+ <div>
+ ${options.map(o=>`
+ <button class="option" onclick="answer('${o}')">
+ ${o}</button>`).join("")}
+ </div>
+
+ <button class="secondary" onclick="hint()">💡 Pista</button>
+ ${practice?"":`
+ <button id="power" class="secondary"
+ onclick="usePower()" ${player.energy<30?"disabled":""}>
+ ⚡ Poder (30)
+ </button>`}
+ <p id="message" class="message" aria-live="polite"></p>`);
+}
+
+function hear(slow){
+ const q=questions[position];
+ if(q)speak(q[0],slow);
+}
+
+function hint(){
+ if(answered)return;
+ const q=questions[position];
+ document.getElementById("message").textContent=
+ "Pista: "+q[0]+". Observa la primera letra.";
+ speak(q[0],true);
+}
+
+function answer(choice){
+ if(answered)return;
+
+ const q=questions[position];
+ const message=document.getElementById("message");
+
+ if(choice===q[2]){
+  answered=true;
+
+  if(!practice){
+   player.energy=Math.min(100,player.energy+10);
+  }
+
+  if(practice&&player.mistakes[q[0]]){
+   player.mistakes[q[0]]--;
+   if(player.mistakes[q[0]]<=0){
+    delete player.mistakes[q[0]];
+   }
+  }
+
+  document.getElementById("monster").classList.add("hit");
+
+  document.querySelectorAll(".option").forEach(
+   b=>b.disabled=true
+  );
+
+  message.textContent=practice?
+   "¡Excelente trabajo!":
+   "¡Excelente! Has debilitado al guardián.";
+
+  const next=document.createElement("button");
+  next.textContent="Continuar";
+  next.onclick=()=>{
+   position++;
+   question();
+  };
+  message.appendChild(document.createElement("br"));
+  message.appendChild(next);
+
+  speak("Muy bien");
+  save();
+
+ }else{
+  player.mistakes[q[0]]=(player.mistakes[q[0]]||0)+1;
+  message.textContent=
+   "Inténtalo otra vez. Escucha con atención.";
+  speak("Inténtalo otra vez");
+  save();
+ }
+}
+
+function usePower(){
+ if(answered||powerUsed||practice||player.energy<30)return;
+ powerUsed=true;
+ player.energy-=30;
+ const q=questions[position];
+
+ document.querySelectorAll(".option").forEach(b=>{
+  if(b.textContent.trim()!==q[2])b.disabled=true;
+ });
+
+ document.getElementById("power").disabled=true;
+ document.getElementById("message").textContent=
+ "⚡ Poder activado. Una respuesta incorrecta fue eliminada.";
+ save();
+}
+
+function finish(){
+ let reward=0;
+
+ if(!practice&&!player.completed.includes(mission)){
+  player.completed.push(mission);
+  reward=100;
+  player.coins+=reward;
+ }
+
+ save();
+
+ panel(`
+ <div class="avatar">🏆</div>
+ <h2>${practice?"¡Entrenamiento completado!":
+ "¡Guardián derrotado!"}</h2>
+ <p>${reward?"Has ganado "+reward+" monedas.":
+ "Has reforzado tus conocimientos."}</p>
+ <p>Tu progreso ha sido guardado.</p>
+ <button onclick="${practice?"camp()":"alphabet()"}">
+ Continuar
+ </button>
+ <button class="secondary" onclick="map()">Mapa</button>`);
+
+ speak("Excelente trabajo");
+}
+
+// =================================
+// 6. FOGATA PERSONALIZADA
+// =================================
+
+function camp(){
+ const difficult=Object.entries(player.mistakes)
+ .sort((a,b)=>b[1]-a[1]);
+
+ panel(`
+ <div class="avatar">🔥</div>
+ <h2>Fogata de entrenamiento</h2>
+ <p>Practica sin presión y fortalece tus conocimientos.</p>
+ ${difficult.length?
+ `<h3>Palabras para reforzar</h3>
+ ${difficult.map(([word])=>`<p>${safe(word)}</p>`).join("")}`:
+ "<p>No tienes palabras pendientes de refuerzo.</p>"}
+ <button onclick="startPractice()">Comenzar entrenamiento</button>
+ <button class="secondary" onclick="map()">Regresar</button>`);
+}
+
+function startPractice(){
+ const available=lessons
+ .filter((l,i)=>i===0||player.completed.includes(i-1))
+ .flatMap(l=>l.words);
+
+ const difficult=available
+ .filter(q=>player.mistakes[q[0]]>0)
+ .sort((a,b)=>player.mistakes[b[0]]-player.mistakes[a[0]]);
+
+ questions=(difficult.length?difficult:available).slice(0,8);
+ position=0;
+ practice=true;
+ question();
+}
+
+// =================================
+// 7. TIENDA E INVENTARIO
+// =================================
+
+function shop(){
+ panel(`
+ <div class="avatar">🛡️</div>
+ <h2>Tienda medieval</h2>
+ <p>Monedas disponibles: ${player.coins}</p>
+ <p>El equipo es decorativo. No necesitas comprar
+ nada para aprender o avanzar.</p>
+ ${items.map(item=>{
+  const owned=player.inventory.includes(item.id);
+  const equipped=player.equipped===item.id;
+  return `
+  <div class="world">
+  <div class="avatar">${item.icon}</div>
+  <h3>${item.name}</h3>
+  <p>${owned?"En tu inventario":item.price+" monedas"}</p>
+  ${owned?
+  `<button onclick="equip('${item.id}')"
+  ${equipped?"disabled":""}>
+  ${equipped?"Equipado":"Equipar"}
+  </button>`:
+  `<button onclick="buy('${item.id}')"
+  ${player.coins<item.price?"disabled":""}>
+  Comprar
+  </button>`}
+  </div>`;
+ }).join("")}
+ <button class="secondary" onclick="map()">Regresar</button>`);
+}
+
+function buy(id){
+ const item=items.find(i=>i.id===id);
+ if(!item||player.inventory.includes(id))return;
+ if(player.coins<item.price)return;
+
+ player.coins-=item.price;
+ player.inventory.push(id);
+ player.equipped=id;
+ save();
+ shop();
+}
+
+function equip(id){
+ if(!player.inventory.includes(id))return;
+ player.equipped=id;
+ save();
+ shop();
+}
+
+// =================================
+// 8. AJUSTES DE ACCESIBILIDAD
+// =================================
+
+function settings(){
+ panel(`
+ <h2>⚙️ Ajustes</h2>
+
+ <h3>Tamaño de letra</h3>
+ <input type="range" min="16" max="32"
+ value="${player.font}"
+ oninput="changeSetting('font',Number(this.value))">
+
+ <h3>Separación de letras</h3>
+ <input type="range" min="0" max="5" step="1"
+ value="${player.spacing}"
+ oninput="changeSetting('spacing',Number(this.value))">
+
+ <h3>Contraste alto</h3>
+ <button onclick="toggleSetting('contrast')">
+ ${player.contrast?"Activado":"Desactivado"}
+ </button>
+
+ <h3>Narración en español</h3>
+ <button onclick="toggleSetting('voice')">
+ ${player.voice?"Activada":"Desactivada"}
+ </button>
+
+ <h3>Prueba de sonido</h3>
+ <button onclick="speak('Bienvenido a Reinos de las Letras')">
+ 🔊 Normal
+ </button>
+ <button onclick="speak('Bienvenido a Reinos de las Letras',true)">
+ 🐢 Lento
+ </button>
+
+ <h3>Progreso</h3>
+ <p>Misiones completadas: ${player.completed.length}</p>
+ <p>Monedas: ${player.coins}</p>
+ <p>Palabras para reforzar:
+ ${Object.keys(player.mistakes).length}</p>
+
+ <button onclick="map()">Regresar al mapa</button>
+ <p><small>El progreso se guarda en este navegador.</small></p>`);
+}
+
+function changeSetting(key,value){
+ player[key]=value;
+ applySettings();
+ save();
+}
+
+function toggleSetting(key){
+ player[key]=!player[key];
+ if(key==="voice"&&!player.voice&&
+ "speechSynthesis" in window){
+ window.speechSynthesis.cancel();
+ }
+ applySettings();
+ save();
+ settings();
+}
+
+// =================================
+// 9. INICIO DEL VIDEOJUEGO
+// =================================
+
+applySettings();
+stats();
+
+if(player.name){
+ document.getElementById("nav").classList.remove("hidden");
+ map();
+}else{
+ welcome();
+}
+</script>
+</body>
+</html>
