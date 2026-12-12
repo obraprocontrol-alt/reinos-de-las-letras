@@ -1,0 +1,111 @@
+# Reinos de las Letras
+
+**Documento maestro de desarrollo**
+
+## 1. Objetivo del videojuego
+
+Crear un videojuego educativo de aventuras medievales en español, dirigido a niños y adolescentes de 10 a 16 años, incluyendo estudiantes con dislexia.
+
+El aprendizaje debe formar parte de la aventura y resultar entretenido, motivador y progresivo.
+
+## 2. Plataforma
+
+- GitHub para administrar el código.
+- Vercel para publicar el videojuego.
+- Compatible con iPad, teléfonos y computadoras.
+- Three.js como tecnología inicial para el entorno 3D.
+- Código modular que facilite futuras modificaciones.
+
+## 3. Protección de la versión existente
+
+- Conservar intacto el archivo index.html.
+- Crear una rama independiente de desarrollo.
+- Crear el archivo aventura3d.html.
+- No modificar el repositorio Obra Pro.
+- No publicar cambios en producción sin aprobación.
+
+## 4. Mundo del videojuego
+
+- Entorno medieval en 3D.
+- Cámara en tercera persona detrás del personaje, mostrando su cuerpo completo.
+- Selección de personaje masculino o femenino.
+- Bosques, ríos, puentes, castillos y campamentos.
+- Monstruos y guardianes.
+- Espadas y poderes especiales.
+- Diferentes reinos con desafíos educativos.
+
+## 5. Sistema educativo
+
+La dificultad aumentará progresivamente:
+
+1. Abecedario español, incluyendo la Ñ.
+2. Sílabas.
+3. Palabras.
+4. Frases.
+5. Desafíos avanzados.
+
+Los encuentros con guardianes y monstruos incorporarán ejercicios educativos. El campamento permitirá practicar sin penalizaciones.
+
+## 6. Accesibilidad
+
+- Instrucciones en español.
+- Pronunciación mediante audio.
+- Velocidad de pronunciación ajustable.
+- Tipografía legible.
+- Espaciado ajustable.
+- Opciones de contraste.
+- Repetición de ejercicios.
+- Retroalimentación positiva.
+
+## 7. Recompensas
+
+- Monedas.
+- Vestuario desbloqueable.
+- Poderes especiales.
+- Sistema de tres vidas para la versión definitiva.
+- Recompensas por completar misiones.
+
+## 8. Modo de pruebas
+
+Durante el desarrollo, permitir:
+
+- Acceso a todos los niveles disponibles.
+- Vidas ilimitadas.
+- Monedas disponibles para probar compras.
+- Acceso a todos los artículos de la tienda.
+- Reinicio del progreso.
+
+Las restricciones definitivas se establecerán después de probar el videojuego.
+
+## 9. Controles
+
+- Controles táctiles para iPad y teléfonos.
+- Caminar y correr.
+- Interactuar con personajes y objetos.
+- Controles de teclado para computadoras.
+
+## 10. Primera tarea de desarrollo
+
+Construir un prototipo funcional en 3D que incluya:
+
+- Personaje controlable.
+- Bosque medieval.
+- Río y puente.
+- Castillo.
+- Campamento de entrenamiento.
+- Guardián con desafíos del abecedario.
+- Sistema de monedas.
+- Cámara en tercera persona.
+- Controles táctiles.
+
+Inspeccionar primero el código existente y reutilizar los sistemas compatibles.
+
+Realizar pruebas, documentar los errores y las limitaciones, y crear un pull request para revisión antes de incorporar los cambios a la versión principal.
+
+## 11. Instrucciones permanentes para Codex
+
+Guardar este documento como DISENO.md en el repositorio y mantenerlo actualizado conforme se aprueben nuevas decisiones.
+
+No eliminar funcionalidades existentes sin autorización. No considerar terminadas las funciones que todavía no se hayan implementado y probado.
+
+El diseño definitivo del combate, los reinos adicionales, la economía y la dificultad se establecerá en futuras etapas.

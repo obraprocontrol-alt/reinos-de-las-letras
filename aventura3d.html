@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reinos de las Letras · Bosque del Alba</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="aventura/estilo.css">
+<body>
+<header>
+ <section><small>◆ &nbsp; REINOS DE LAS LETRAS</small><strong>Bosque del Alba</strong></section>
+ <button id="perfil" aria-label="Personaje y recompensas"><i></i> <span id="saldo">500</span></button>
+ <button id="ajustes" aria-label="Ajustes">⚙</button>
+</header>
+<div id="objetivo"></div>
+<footer>
+ <div id="pad" aria-label="Arrastra para caminar"><b></b></div>
+ <div id="acciones"><button id="usar">Interactuar</button><button id="correr" aria-pressed="false">Correr</button></div>
+</footer>
+<aside>WASD o flechas · Mayús para correr · E para interactuar</aside>
+<dialog aria-labelledby="titulo"><button id="cerrar" aria-label="Cerrar">×</button><h2 id="titulo"></h2><main></main></dialog>
+<script type="module">
+import('./aventura/juego.js').catch(error=>{
+ document.querySelector('#objetivo').textContent='No se pudo iniciar el bosque. Comprueba tu conexión y WebGL, y recarga la página.'
+ console.error(error)
+})
+</script>
+</body></html>
