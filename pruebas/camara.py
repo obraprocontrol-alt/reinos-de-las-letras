@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     print('Vuelta completa, rueda y centrado OK')
     # Probar el cálculo con las piezas reales registradas y cámaras independientes.
     resultados=p.evaluate("""async()=>{
-      const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
+      const T=await import('./aventura/lib/three.js')
       const {vista,centrar}=await import('./aventura/camara.js')
       const {colocar,reiniciarOrbita}=await import('./aventura/colision.js')
       const {altura,barreras}=await import('./aventura/alba.js')

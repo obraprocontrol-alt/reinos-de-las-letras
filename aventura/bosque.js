@@ -1,9 +1,12 @@
+import {crearInterior,interior} from './interiores.js'
+import {vista} from './camara.js'
+import {cargarFauna} from './fauna.js'
 import {registrar,colocar,reiniciarOrbita} from './colision.js'
 import {valle} from './valle.js'
 import {altura} from './alba.js'
 let actualizar,alba
 import {regiones} from './regiones.js'
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'
+import * as T from './lib/three.js'
 
 const escena=new T.Scene(), cam=new T.PerspectiveCamera(53,1,.1,120)
 const motor=new T.WebGLRenderer({antialias:true})
@@ -38,6 +41,8 @@ function pieza(color,x,y,z,w,h,d,g=caja,padre=escena){
   }else padre.add(m)
   return m
 }
+const estancia3D=crearInterior(T)
+escena.add(estancia3D.sala)
 const oro=0xffbb33, techo=0x434583, piedra=0xd3c5af, madera=0x754125
 const sombra=(x,z,r)=>pieza(0x639744,x,.015,z,r,.025,r*.65,tubo)
 for(let j=0;j<16;j++) pieza(0xb96b37,0,.105,-9+j*.4,3.6,.12,.375)
@@ -55,23 +60,36 @@ function persona(guardian,region=0){
   const grupo=new T.Group()
   escena.add(grupo)
   const parte=(...args)=>pieza(...args.slice(0,7),args[7]||caja,grupo)
-  const botas=[]
+  const botas=[],brazos=[]
   for(const s of [-1,1]){
-    botas.push(parte(0x493040,s*.17,.3,0,.28,.59,.35))
-    parte(guardian?oro:0x387897,s*.43,.94,0,.24,.62,.32)
+    const pierna=new T.Group(),brazo=new T.Group()
+    grupo.add(pierna,brazo)
+    pierna.position.set(s*.17,.74,0)
+    brazo.position.set(s*.43,1.2,0)
+    pieza(0x243752,0,-.21,0,.135,.43,.15,tubo,pierna)
+    pieza(0x493040,0,-.52,0,.15,.36,.16,tubo,pierna)
+    pieza(0x583127,0,-.64,-.07,.31,.19,.44,caja,pierna)
+    pieza(guardian?oro:0x387897,0,-.27,0,.14,.49,.15,tubo,brazo)
+    pieza(0x5a3728,0,-.56,0,.15,.18,.17,roca,brazo)
+    botas.push(pierna)
+    brazos.push(brazo)
     parte(oro,s*.41,1.22,0,.34,.22,.44)
   }
   parte(guardian?regiones[region].color:0x216291,0,.95,0,.68,.8,.48)
   parte(madera,0,.78,0,.73,.12,.52)
-  parte(0xf0ad73,0,1.6,0,.62,.58,.55)
-  for(const s of [-1,1]) parte(0x291731,s*.14,1.59,-.28,.062,.095,.03)
-  parte(guardian?0x8997be:0x532d29,0,1.88,0,.72,.29,.66)
-  parte(guardian?oro:0x773723,0,1.66,.24,.69,.4,.24)
+  parte(0xf0ad73,0,1.62,0,.41,.4,.35,roca)
+  parte(0xa7483b,0,1.48,-.304,.12,.025,.035)
+  parte(oro,0,.78,-.28,.19,.155,.06)
+  parte(0xb72d42,0,1.34,0,.43,.135,.32,tubo)
+  for(const s of [-1,1]) parte(0x291731,s*.14,1.62,-.317,.062,.095,.03)
+  parte(guardian?0x8997be:0x532d29,0,1.89,0,.46,.27,.42,roca)
+  parte(guardian?oro:0x773723,0,1.69,.24,.38,.29,.22,roca)
   const pelo=parte(0x733320,0,1.46,.4,.32,.8,.31)
   pelo.visible=false
-  const capa=parte(0xd73643,0,.87,.34,.83,1.04,.12)
+  const capa=parte(0xd73643,0,.88,.34,1,1,1,new T.CylinderGeometry(.37,.55,1,8))
+  capa.scale.z=.27
   capa.rotation.x=-.19
-  parte(oro,0,1.08,.4,.28,.28,.06).rotation.z=.785
+  parte(oro,0,1.08,.46,.28,.28,.06).rotation.z=.785
   if(guardian){
     if(region===1)parte(oro,0,2,0,.94,.35,.85,roca)
     if(region===2)for(const a of [-1,1])parte(0xbfffff,a*.35,2,0,.19,.79,.19,cono)
@@ -84,7 +102,7 @@ function persona(guardian,region=0){
     parte(oro,0,2.61,0,.15,.15,.15)
     sombra(0,-12,1.1)
   }
-  return {grupo,botas,pelo,capa}
+  return {grupo,botas,brazos,pelo,capa}
 }
 const piramide=new T.ConeGeometry(1,1,4)
 function paisaje(i,r){
@@ -229,7 +247,9 @@ for(const [geo,objetos] of lotes){
 }
 lotes.clear()
 }
-agrupar(escena,-1)
+const comunes=new T.Group()
+escena.add(comunes)
+agrupar(comunes,-1)
 const mundos=regiones.map((r,i)=>{
   const grupo=new T.Group()
   paisaje(i,r)
@@ -239,6 +259,8 @@ const mundos=regiones.map((r,i)=>{
   escena.add(grupo)
   return grupo
 })
+const fauna=cargarFauna(mundos[0])
+let fase=0,intensidad=0,ultimo=0,previoX=0,previoZ=0
 export function cambiar(i){
   reiniciarOrbita(i)
   alba=i===0
@@ -250,7 +272,15 @@ export function cambiar(i){
 
 const bruma=new T.Color(0x427968),penumbra=new T.Color(0x272345)
 export function dibujar(x,z,dx,dz,t){
-  if(alba){
+  const dentro=interior.id>=0
+  const torre=interior.id===6||interior.id===7
+  estancia3D.sala.visible=dentro
+  comunes.visible=!dentro||torre
+  mundos[0].visible=alba&&(!dentro||torre)
+  if(dentro&&!torre){
+    escena.fog.density=.014
+    escena.background.set(0x372738)
+  }else if(alba){
     const cueva=T.MathUtils.smoothstep(-x,38,50)
     const sombra=T.MathUtils.smoothstep(-x,10,24)*(1-T.MathUtils.smoothstep(-z,5,20))
     escena.fog.density=.026+.024*sombra+.046*cueva
@@ -258,14 +288,48 @@ export function dibujar(x,z,dx,dz,t){
     escena.background.copy(escena.fog.color)
   }else escena.fog.density=.026
   const puente=z<=-2.6&&z>=-9.4&&(!alba||Math.abs(x)<2)
-  const y=(alba?altura(x,z):0)+(puente ? .18 : 0)
-  const paso=dx||dz?Math.sin(t*.013):0
-  heroe.grupo.position.set(x,y+.05*Math.abs(paso),z)
+  const y=dentro?0:(alba?altura(x,z):0)+(puente ? .18 : 0)
+  const dt=Math.min(.1,Math.max(0,(t-ultimo)*.001))
+  ultimo=t
+  const moviendo=(dx||dz)&&Math.hypot(x-previoX,z-previoZ)>.0001
+  previoX=x
+  previoZ=z
+  intensidad+=((moviendo?1:0)-intensidad)*(1-Math.exp(-13*dt))
+  fase+=dt*(heroe.corriendo?14:8)*intensidad
+  const paso=Math.sin(fase)*intensidad
+  const respiracion=Math.sin(t*.0028)*(1-intensidad)
+  const cuerpo=heroe.grupo
+  cuerpo.position.set(x,y+.055*Math.abs(paso),z)
+  cuerpo.scale.y=1+.012*respiracion
+  cuerpo.rotation.x=-.09*intensidad*Number(heroe.corriendo)
   suelo.position.set(x,y+.035,z)
-  if(dx||dz) heroe.grupo.rotation.y=Math.atan2(-dx,-dz)
-  heroe.botas[0].rotation.x=paso*.62
-  heroe.botas[1].rotation.x=-paso*.62
-  const cambios=colocar(cam,x,y,z,t)
-  if(alba)actualizar(x,z,t,cambios)
+  if(dx||dz){
+    const giro=Math.atan2(-dx,-dz)-cuerpo.rotation.y
+    cuerpo.rotation.y+=Math.atan2(Math.sin(giro),Math.cos(giro))*(1-Math.exp(-19*dt))
+  }
+  heroe.botas.forEach((b,i)=>{
+    b.rotation.x=paso*(i?1:-1)*(heroe.corriendo ? .87 : .54)
+    heroe.brazos[i].rotation.x=-b.rotation.x*.75+.055*respiracion
+  })
+  heroe.capa.rotation.x=-.12-intensidad*.26+.05*Math.sin(2*fase)*intensidad
+  if(dentro){
+    const d=Math.min(vista.distancia,7.6),h=d*Math.cos(vista.elevacion)
+    cam.position.set(x+h*Math.sin(vista.giro),1.28+d*Math.sin(vista.elevacion),z+h*Math.cos(vista.giro))
+    cam.lookAt(x,1.28,z)
+    estancia3D.actualizar(cam)
+    const base=estancia3D.sala.position
+    if(torre)base.set(interior.id===6?-9:9,11.1,-18)
+    else base.set(0,0,0)
+    if(torre)actualizar(base.x,base.z,t,false)
+    cam.position.add(base)
+    cuerpo.position.add(base)
+    suelo.position.add(base)
+  }else{
+    const cambios=colocar(cam,x,y,z,t)
+    if(alba){
+      actualizar(x,z,t,cambios)
+      fauna(t,x,z)
+    }
+  }
   motor.render(escena,cam)
 }

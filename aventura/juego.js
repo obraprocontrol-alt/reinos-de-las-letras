@@ -1,5 +1,6 @@
+import {entradas,interior,umbral,estancia,dentro,cruzar,salir} from './interiores.js'
 import {enlazarCamara,ajustarSensibilidad,actualizarVista,cancelarCamara,centrar,relativo,orientar} from './camara.js'
-import {puntos,sector,zonas,caminos,tesoros,transitable} from './alba.js'
+import {puntos,sector,zonas,caminos,secundarios,tesoros,transitable} from './alba.js'
 import {regiones} from './regiones.js'
 import {ambiente,iniciar,efecto} from './audio.js'
 import {dibujar,heroe,cambiar} from './bosque.js'
@@ -98,6 +99,7 @@ $('perfil').onclick=()=>{
 let indice=0, region=regiones[0]
 const nombre=document.querySelector('#mapa strong')
 function viajar(n){
+  salir()
   indice=n
   region=regiones[n]
   nombre.textContent=region.nombre
@@ -130,21 +132,24 @@ function mapa(){
 }
 $('mapa').onclick=mapa
 
-let encuentro
+let encuentro,puerta
 function palabraOculta(){
   return [...'BOSQUE'].map((l,i)=>jugador.hallazgos[i*3+2]?l:'_').join(' ')
 }
 function atlas(){
-  const actual=sector(x,z)
-  const lineas=caminos.map(r=>`<polyline points="${r.map(([a,b])=>[a,b].join(',')).join(' ')}"/>`).join('')
+  const [px,pz]=interior.origen||[x,z]
+  const actual=sector(px,pz)
+  const lineas=rutas=>rutas.map(r=>`<polyline points="${r.map(([a,b])=>[a,b].join(',')).join(' ')}"/>`).join('')
   abrir('Senderos del Alba',`
-    <svg class="atlas" viewBox="-66 -37 110 55" role="img" aria-label="Mapa del bosque. Tu posición se muestra en dorado.">
-      <g fill="none" stroke="#b0c892" stroke-width="1.2">${lineas}</g>
+    <svg class="atlas" viewBox="-71 -45 120 70" role="img" aria-label="Mapa del bosque. Tu posición se muestra en dorado.">
+      <g fill="none" stroke="#b0c892" stroke-width="1.2">${lineas(caminos)}</g>
+      <g fill="none" stroke="#cad2ad" stroke-width=".65" stroke-dasharray="1.6 1">${lineas(secundarios)}</g>
+      ${entradas.map(([u,v,n])=>`<path transform="translate(${u} ${v})" d="M-1.8 1.6V0L0 -1.8L1.8 0V1.6Z" fill="#ffd578" stroke="#3a2420" stroke-width=".35"><title>${n}</title></path>`).join('')}
       ${zonas.map((p,i)=>`<circle cx="${p.x}" cy="${p.z}" r="4" fill="#f9e7bc"/>
         <text x="${p.x}" y="${p.z+1.5}" text-anchor="middle" font-size="4.8">${i+1}</text>`).join('')}
-      <circle cx="${x}" cy="${z}" r="5.5" fill="none" stroke="#ffb725" stroke-width="1.4"/>
+      <circle cx="${px}" cy="${pz}" r="5.5" fill="none" stroke="#ffb725" stroke-width="1.4"/>
     </svg>
-    <p>Viaje libre · Toca una zona</p>
+    <p>Casas doradas · Entradas<br>Viaje libre · Toca una zona</p>
     <div class="lugares">${zonas.map((p,i)=>`<button>${i+1}. ${p.nombre}<span>${[0,1,2].map(n=>jugador.hallazgos[i*3+n]?'◆':'◇').join(' ')}</span></button>`).join('')}</div>
     <p>Guía · Enemigo · Reliquia</p>
     <p>Palabra secreta · ${palabraOculta()}</p>
@@ -152,6 +157,7 @@ function atlas(){
     <button id="reinos">Ver los cuatro reinos</button>`)
   panel.querySelectorAll('.lugares button').forEach((b,i)=>b.onclick=()=>{
     centrar()
+    salir()
     x=zonas[i].x
     z=zonas[i].z
     parar()
@@ -260,6 +266,17 @@ function ejercicio(tipo,i,puntos=0){
 }
 $('usar').onclick=()=>{
   if(!zona)return
+  if(puerta){
+    const posicion=cruzar(puerta.destino,x,z)
+    x=posicion[0]
+    z=posicion[1]
+    puerta=null
+    zona=''
+    centrar()
+    parar()
+    efecto('viaje')
+    return
+  }
   if(encuentro)return mision(encuentro)
   if(zona==='Portal')return mapa()
   if(zona==='Cofre')return tesoro()
@@ -305,6 +322,7 @@ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId=
 
 const pulsa=(a,b)=>Number(teclas.has(a)||teclas.has(b))
 export function libre(a,b){
+  if(interior.id>=0)return dentro(a,b)
   if(!indice){
     if(!transitable(a,b)||Math.hypot(a,b+12)<1.25)return false
     return Math.hypot(a+4,b)>2.25&&Math.hypot(a+3,b-2)>.98&&
@@ -331,11 +349,19 @@ function cuadro(t){
     zona=cerca(3,2,2.15)?'Cofre':cerca(4.75,-1,2.55)?'Monstruo':
       cerca(-3,1,3.95)?'Practicar':cerca(-4,-12,3)?'Portal':
       cerca(4,-12,3)?'Jefe':cerca(0,-12,2.9)?'Hablar':''
-    encuentro=!indice&&puntos.find(p=>cerca(p.x,p.z,2.52))
+    const enCasa=interior.id>=0
+    if(enCasa)zona=''
+    puerta=!indice&&umbral(x,z)
+    encuentro=!enCasa&&!indice&&puntos.find(p=>cerca(p.x,p.z,2.52))
+    if(!enCasa&&puerta&&Math.abs(x-entradas[puerta.destino][0])<.8)encuentro=null
+    if(encuentro)puerta=null
     if(encuentro)zona=encuentro.tipo
+    else if(puerta)zona=puerta.accion
     const lugar=!indice&&zonas[sector(x,z)]
-    if(lugar&&nombre.textContent!==lugar.nombre)nombre.textContent=lugar.nombre
-    const indicacion=encuentro?encuentro.nombre:({
+    const sitio=enCasa?estancia():lugar?.nombre
+    if(sitio&&nombre.textContent!==sitio)nombre.textContent=sitio
+    const indicacion=encuentro?encuentro.nombre:puerta?puerta.texto:enCasa?
+      (interior.id===5?'← Biblioteca · Mapas → · Salida ↓':interior.id===6||interior.id===7?'Bajar ↓ · Busca la trampilla':'Salida ↓ · Acércate a la puerta'):({
       Practicar:'Campamento · '+region.tema,
       Hablar:region.guardian+' · Portal ←   → Jefe',
       Cofre:jugador.cofres[indice]?'Cofre abierto':'Tesoro · Abre el cofre',
@@ -356,6 +382,7 @@ function cuadro(t){
       $('usar').disabled=!zona
       $('usar').textContent=zona||'Interactuar'
     }
+    heroe.corriendo=rapido||pulsa('ShiftLeft','ShiftRight')
     dibujar(x,z,dx,dz,t)
   }
   requestAnimationFrame(cuadro)

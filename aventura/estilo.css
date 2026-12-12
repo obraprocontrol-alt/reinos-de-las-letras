@@ -79,3 +79,17 @@ dialog h2{flex:none;margin:8px 40px 14px;overflow-wrap:anywhere}
 dialog main{overflow:auto;overscroll-behavior:contain;min-height:0;padding:5px;overflow-wrap:anywhere;touch-action:pan-y}
 main input[type=range]{display:block;width:90%;margin:12px auto;touch-action:pan-y}
 @media(max-height:480px){dialog{padding:8px;max-height:94vh}dialog h2{font-size:19px;margin:8px 46px 12px}}
+
+/* El encabezado permanece accesible al desplazar listas largas en Safari. */
+dialog{width:min(470px,calc(100vw - 22px));max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog main{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;padding:6px 4px 17px}
+dialog main button,dialog main select{min-width:0;max-width:calc(100% - 10px);white-space:normal;overflow-wrap:anywhere}
+dialog main .destino{width:calc(100% - 10px)}
+.destino div{min-width:0}
+#cerrar{top:4px;right:4px}
+@media(max-width:420px),(max-height:520px){
+ dialog h2{font-size:18px;line-height:1.22;margin:8px 42px 15px 5px}
+ dialog{padding:9px}
+ main label{padding:5px}
+}
