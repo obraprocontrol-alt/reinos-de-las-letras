@@ -321,3 +321,9 @@ Pruebas locales con Playwright. Configurar JUEGO con la URL de aventura3d.html d
 | Voz | voz.mjs validó 27 letras, 39 ejemplos, 24 retos y 12 misiones. voz_pantalla.py probó en WebKit la selección de es-MX, el rechazo de una voz inglesa, la velocidad, las pausas y la repetición de cumbre, lago, roca y pico con síntesis simulada. |
 
 **Limitaciones.** WebKit Linux simula perfiles de pantalla y entrada. La pronunciación real depende de las voces instaladas. Queda pendiente probar en Safari de iPhone y iPad físicos el audio, la carga en red móvil, el uso de memoria, la fluidez durante una sesión prolongada y la recuperación al volver de otra aplicación. Los resultados no certifican todos los modelos ni versiones de sistema operativo.
+
+### Joystick vertical en teléfono
+
+Se reprodujo la desviación al iniciar el toque 16 puntos a un lado del centro y avanzar casi recto. La componente lateral de la dirección era de 0,33 durante el arrastre. Tras la corrección quedó en cero. En teléfonos verticales de hasta 540 píxeles CSS de ancho, un toque dentro de los 20 puntos centrales establece el origen del gesto. El aro exterior permite avanzar al tocarlo y las diagonales conservan el control analógico.
+
+`pruebas/vertical.py` probó 430 × 932 y 430 × 739 a escala 3 con desplazamientos iniciales a ambos lados, avance, diagonal y liberación. Pasó con entrada táctil por CDP en Chromium y con eventos sintéticos en WebKit Linux mediante MOTOR=webkit. La prueba de WebKit no verifica la captura nativa del dedo. Falta comprobar el gesto en el iPhone 15 Pro Max físico.

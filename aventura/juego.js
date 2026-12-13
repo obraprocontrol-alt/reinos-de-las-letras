@@ -368,16 +368,26 @@ addEventListener('blur',parar)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){parar();cerrarVoz()}})
 addEventListener('orientationchange',parar)
 const pad=$('pad')
+let origenX,origenY,verticalMovil
 pad.onpointerdown=e=>{
   if(dedoPad!==null||e.button!==0)return
   pad.setPointerCapture(e.pointerId)
   dedoPad=e.pointerId
+  const r=pad.getBoundingClientRect()
+  origenX=r.left+r.width/2
+  origenY=r.top+r.height/2
+  verticalMovil=e.pointerType==='touch'&&matchMedia('(max-width:540px) and (orientation:portrait)').matches
+  // En el centro, medir el gesto desde donde descansa el pulgar.
+  // En el aro exterior se conserva el avance inmediato con un toque.
+  if(verticalMovil&&Math.hypot(e.clientX-origenX,e.clientY-origenY)<=20){
+    origenX=e.clientX
+    origenY=e.clientY
+  }
   pad.onpointermove(e)
 }
 pad.onpointermove=e=>{
   if(e.pointerId!==dedoPad)return
-  const r=pad.getBoundingClientRect()
-  const a=e.clientX-r.x-r.width/2,b=e.clientY-r.y-r.height/2
+  const a=e.clientX-origenX,b=e.clientY-origenY
   const distancia=Math.hypot(a,b)
   // Absorber el temblor del pulgar y facilitar los ejes sin perder diagonales.
   const reposo=e.pointerType==='touch'?6:0
@@ -385,15 +395,18 @@ pad.onpointermove=e=>{
   let u=a,v=b
   if(reposo&&distancia>0){
     const proporcion=Math.min(Math.abs(a),Math.abs(b))/Math.max(Math.abs(a),Math.abs(b))
-    // Hasta unos 15° se mantiene el rumbo recto. La transición termina a 35°.
-    const t=Math.max(0,Math.min(1,(proporcion-.27)/.43))
+    // Dar margen lateral al avanzar en vertical, sin bloquear las diagonales.
+    const avanceVertical=verticalMovil&&Math.abs(b)>Math.abs(a)
+    const margen=avanceVertical ? .5 : .27
+    const limite=avanceVertical ? .84 : .7
+    const t=Math.max(0,Math.min(1,(proporcion-margen)/(limite-margen)))
     const ajuste=t*t*(3-2*t)
     if(Math.abs(a)<Math.abs(b))u*=ajuste
     else v*=ajuste
   }
-  const escala=fuerza/(Math.hypot(u,v)||1)
-  ax=u*escala
-  az=v*escala
+  const norma=Math.hypot(u,v)||1
+  ax=u/norma*fuerza
+  az=v/norma*fuerza
   const recorrido=Math.min(28,(pad.clientWidth-pad.firstElementChild.offsetWidth)/2)
   pad.firstElementChild.style.transform=`translate(${ax*recorrido}px,${az*recorrido}px)`
 }
