@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    { "source": "/beta", "destination": "/aventura3d.html", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/aventura3d.html",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/aventura/:path*",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    }
+  ]
+}

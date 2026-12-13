@@ -198,3 +198,11 @@ El protagonista animado de la Aldea del Alba es la referencia aprobada para el n
 La versión de prueba extiende los modelos animados a guías y guardianes. El castillo incorpora una muralla con portón móvil, galería, patio, torres y un palacio. Los arcos de las ruinas, los materiales de interiores, los caminos y las montañas deben mantener la misma escala visual. En los reinos secundarios se conserva la distribución de los encuentros educativos junto al puente. El relieve del fondo queda fuera del recorrido jugable.
 
 Antes de publicar, revisar en teléfono e iPad la lectura de los personajes, el paso por el portón, la cámara en las torres y la fluidez con sombras. El rediseño de escenarios está pendiente de aprobación.
+
+## Beta 0.1
+
+La beta es la aventura 3D. La versión clásica continúa disponible en la raíz con su propio guardado. Durante la beta los cuatro reinos, las seis zonas y los 51 niveles de práctica disponibles son de libre acceso. En el mapa, elegir un reino y luego «Practicar ahora» permite seleccionar un ejercicio sin viajar al campamento. Los encuentros del mapa conservan sus recompensas y los reintentos ilimitados.
+
+Los dos personajes y las capas roja y azul están disponibles desde el principio. Los cinco artículos decorativos de la tienda clásica se pueden equipar como insignias junto al saldo, sin descontar monedas. Cambiar de insignia o de capa conserva los logros previos. Se mantiene el guardado local por navegador y dominio, independiente del juego clásico.
+
+La publicación requiere autorización explícita después de revisar las pruebas. La versión de revisión de Vercel debe permanecer separada de producción.

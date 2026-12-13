@@ -10,16 +10,50 @@ import {letras,reto} from './letras.js'
 const $=id=>document.getElementById(id)
 const modal=document.querySelector('dialog'), panel=document.querySelector('main')
 const clave='reinos-3d-pruebas-v1'
-const inicial={sensibilidad:1,hallazgos:[],sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
-let jugador=JSON.parse(JSON.stringify(inicial))
-try{Object.assign(jugador,JSON.parse(localStorage.getItem(clave)))}catch{}
+const insignias=[
+  ['sword','⚔️','Espada de plata'],['shield','🛡️','Escudo real'],
+  ['armor','🥋','Armadura dorada'],['crown','👑','Corona legendaria'],
+  ['dragon','🐉','Dragón compañero']
+]
+const inicial={insignia:'',sensibilidad:1,hallazgos:[],sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
+// Migrar las partidas de la primera aventura sin alterar el juego clásico.
+function cargarPartida(){
+  const partida=JSON.parse(JSON.stringify(inicial))
+  let anterior
+  try{anterior=JSON.parse(localStorage.getItem(clave))}catch{return partida}
+  if(!anterior||typeof anterior!=='object')return partida
+  for(const [k,v] of Object.entries(inicial)){
+    const dato=anterior[k]
+    if(typeof v==='boolean'&&typeof dato==='boolean')partida[k]=dato
+    if(typeof v==='number'&&Number.isSafeInteger(dato)&&dato>=0)partida[k]=dato
+  }
+  for(const [k,min,max] of [['ritmo',.5,1.25],['sensibilidad',.3,2.5]]){
+    const n=anterior[k]
+    partida[k]=Number.isFinite(n)?Math.max(min,Math.min(max,n)):inicial[k]
+  }
+  for(const [k,n] of [['cofres',4],['victorias',4],['hallazgos',18]]){
+    if(Array.isArray(anterior[k]))partida[k]=anterior[k].slice(0,n).map(v=>v===true)
+  }
+  partida.avance=regiones.map((_,i)=>{
+    const n=anterior.avance?.[i]
+    return Number.isSafeInteger(n)&&n>=0?n:0
+  })
+  if(insignias.some(([id])=>id===anterior.insignia))partida.insignia=anterior.insignia
+  return partida
+}
+let jugador=cargarPartida()
+let guardado=true
 function guardar(){
   $('saldo').textContent=jugador.saldo
   document.body.classList.toggle('alto',jugador.alto)
   document.body.classList.toggle('espacio',jugador.espacio)
   heroe.pelo.visible=jugador.heroina
   heroe.capa.material.color.set(jugador.azul?0x274dea:0xd73643)
-  try{localStorage.setItem(clave,JSON.stringify(jugador))}catch{}
+  const equipo=insignias.find(([id])=>id===jugador.insignia)
+  $('insignia').textContent=equipo?equipo[1]:''
+  $('perfil').setAttribute('aria-label','Personaje y recompensas · '+jugador.saldo+' monedas'+(equipo?' · '+equipo[2]:''))
+  try{localStorage.setItem(clave,JSON.stringify(jugador));guardado=true}catch{guardado=false}
+  return guardado
 }
 guardar()
 enlazarCamara($('mirar'))
@@ -79,35 +113,49 @@ $('ajustes').onclick=()=>{
   }
   $('reset').onclick=()=>{
     if(confirm('¿Borrar solo el progreso de la aventura 3D?')){
-      jugador={...inicial}
-      guardar()
-      location.reload()
+      jugador=JSON.parse(JSON.stringify(inicial))
+      if(guardar())location.reload()
+      else alert('No se pudo guardar el reinicio. Revisa el almacenamiento del navegador.')
     }
   }
 }
 $('perfil').onclick=()=>{
   abrir('Tu aventura',`
-  <p>Modo de pruebas · Vidas ilimitadas</p>
+  <p>Beta 0.1 · Vidas ilimitadas</p>
+  ${guardado?'':'<p role="alert">El navegador no permite guardar el progreso. Los cambios pueden perderse al salir.</p>'}
   <button id="avatar">Cambiar a ${jugador.heroina?'héroe':'heroína'}</button>
-  <button id="capa">${jugador.comprado?'Usar capa '+(jugador.azul?'roja':'azul'):'Comprar capa azul · 100 monedas'}</button>
-  <p>Letras superadas · ${Math.min(jugador.nivel,27)} de 27</p>`)
+  <button id="capa">Usar capa ${jugador.azul?'roja':'azul'}</button>
+  <p>Letras superadas · ${Math.min(jugador.nivel,27)} de 27</p>
+  <h3>Insignias de la tienda</h3>
+  <p>Elige un adorno para mostrar junto a tus monedas. Todo es gratis durante la beta.</p>
+  ${insignias.map(([id,icono,nombre])=>`<button data-equipo="${id}" aria-pressed="${jugador.insignia===id}">${icono} ${nombre}${jugador.insignia===id?' · Quitar':''}</button>`).join('')}`)
+  for(const b of panel.querySelectorAll('[data-equipo]'))b.onclick=()=>{
+    jugador.insignia=jugador.insignia===b.dataset.equipo?'':b.dataset.equipo
+    guardar()
+    modal.close()
+  }
   $('avatar').onclick=()=>{jugador.heroina=!jugador.heroina;guardar();modal.close()}
   $('capa').onclick=()=>{
-    if(!jugador.comprado) jugador.saldo-=100
-    jugador.comprado=true
     jugador.azul=!jugador.azul
     guardar()
     modal.close()
   }
 }
+let encuentro,puerta
 let indice=0, region=regiones[0]
 const nombre=document.querySelector('#mapa strong')
+function limpiarEncuentro(){
+  zona=''
+  puerta=encuentro=null
+  $('usar').disabled=true
+}
 function viajar(n){
+  limpiarEncuentro()
   salir()
   indice=n
   region=regiones[n]
   nombre.textContent=region.nombre
-  document.title='Reinos de las Letras · '+region.nombre
+  document.title='Reinos de las Letras · Beta 0.1 · '+region.nombre
   centrar()
   cambiar(n)
   ambiente(region,jugador.sonido)
@@ -122,12 +170,14 @@ addEventListener('keydown',iniciar)
 function mapa(){
   abrir('Viaje libre',`
     ${indice===0?'<button id="senderos">Explorar las seis zonas del Alba</button>':''}
-    <p>Elige un destino. El viaje es gratis.</p>
+    <button id="practica">Practicar ahora · ${region.tema}</button>
+    <p>Todos los reinos y niveles están abiertos.</p>
     ${regiones.map((r,n)=>`<button class="destino" ${n===indice?'disabled':''}>
       <em>${['🌲','☀️','❄️','🌙'][n]}</em>
       <div>${r.nombre}<span>${r.tema} · ${n===indice?'Estás aquí':jugador.victorias[n]?'Jefe vencido':'Viajar'}</span></div>
     </button>`).join('')}
     <p>Campamento a la izquierda. Cofre y monstruo a la derecha. Cruza el puente para encontrar al guardián, el portal y el jefe.</p>`)
+  $('practica').onclick=()=>ejercicio('Practicar',0)
   if(!indice) $('senderos').onclick=atlas
   panel.querySelectorAll('.destino').forEach((b,n)=>b.onclick=()=>{
     viajar(n)
@@ -136,7 +186,6 @@ function mapa(){
 }
 $('mapa').onclick=mapa
 
-let encuentro,puerta
 function palabraOculta(){
   return [...'BOSQUE'].map((l,i)=>jugador.hallazgos[i*3+2]?l:'_').join(' ')
 }
@@ -162,6 +211,7 @@ function atlas(){
   panel.querySelectorAll('.lugares button').forEach((b,i)=>b.onclick=()=>{
     centrar()
     salir()
+    limpiarEncuentro()
     x=zonas[i].x
     z=zonas[i].z
     parar()
@@ -406,7 +456,7 @@ function cuadro(t){
       'Castillo':'← Cascadas · ↓ Aldea · Ruinas →'
     })[lugar.nombre]:z< -9?'Portal ←   Guardián   → Jefe':z< -2?'Sigue hasta el guardián':'Campamento ←   Puente ↑   → Tesoro')
     const texto=orientar(indicacion)
-    if($('objetivo').textContent!==texto||$('usar').textContent!==(zona||'Interactuar')){
+    if($('usar').disabled!==!zona||$('objetivo').textContent!==texto||$('usar').textContent!==(zona||'Interactuar')){
       $('objetivo').textContent=texto
       $('usar').disabled=!zona
       $('usar').textContent=zona||'Interactuar'

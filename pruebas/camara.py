@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p.add_init_script("""const raf=window.requestAnimationFrame.bind(window)
       window.requestAnimationFrame=f=>f.name==='cuadro'?(window.frameJuego=f):raf(f)""")
     p.goto(url)
-    p.wait_for_function('!!window.frameJuego',timeout=20000)
+    p.wait_for_function('!!window.frameJuego',timeout=60000)
     p.evaluate("""async()=>{
       const {vista}=await import('./aventura/camara.js')
       const {heroe}=await import('./aventura/bosque.js')

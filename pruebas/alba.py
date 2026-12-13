@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e: errores.append(str(e)))
     p.on('console',lambda m: print(m.text[:160]) if m.type=='error' else None)
     p.goto(os.getenv('JUEGO','http://127.0.0.1:8090/aventura3d.html'))
-    p.wait_for_selector('canvas',timeout=15000)
+    p.wait_for_selector('canvas',timeout=60000)
     resultado=p.evaluate("""async()=>{
       const {zonas,puntos}=await import('./aventura/alba.js')
       const {libre}=await import('./aventura/juego.js')

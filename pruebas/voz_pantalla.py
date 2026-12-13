@@ -27,7 +27,7 @@ def probar(browser):
     p.on('pageerror',lambda e:errores.append(str(e)))
     p.add_init_script(simulador)
     p.goto(url)
-    p.wait_for_selector('canvas')
+    p.wait_for_function("document.body.dataset.listo==='si'",timeout=60000)
     for w,h in [(1024,768),(768,1024),(844,390),(390,844),(667,320)]:
         p.set_viewport_size({'width':w,'height':h})
         p.wait_for_function("""()=>{

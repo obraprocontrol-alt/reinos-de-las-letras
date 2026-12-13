@@ -98,3 +98,20 @@ dialog main .destino{width:calc(100% - 10px)}
 .voces button{background:#22465b;color:white;font-size:16px;min-height:44px}
 .alto .voces button{background:black;border:2px solid white}
 .aviso-voz:not(:empty){font-size:14px;line-height:1.45;margin:5px;color:var(--oro)}
+
+#inicio{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at top,#315c58,#091c2b);display:grid;place-content:center;text-align:center;padding:24px}
+#inicio strong{font-size:clamp(24px,5vw,40px)}
+#inicio small{margin-top:10px;font-size:14px}
+#inicio button{justify-self:center}
+#perfil{white-space:nowrap}
+#insignia:not(:empty){margin-right:4px}
+[data-equipo]{display:block;width:95%;margin:8px auto}
+[data-equipo][aria-pressed=true]{background:#225645;color:white}
+header,footer{left:max(4%,env(safe-area-inset-left));right:max(4%,env(safe-area-inset-right))}
+header{top:max(10px,env(safe-area-inset-top))}
+footer{bottom:max(4%,env(safe-area-inset-bottom))}
+@media(max-width:540px){
+ #objetivo{top:calc(80px + env(safe-area-inset-top))}
+ #mapa small{letter-spacing:.07em}
+ #perfil{padding:5px}
+}

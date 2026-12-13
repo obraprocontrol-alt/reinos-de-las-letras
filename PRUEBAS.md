@@ -305,3 +305,19 @@ Las [nueve capturas de revisión](pruebas/escenarios/) se generaron con `pruebas
 - El catálogo de voz pasó las pruebas de 27 letras, 39 ejemplos, los retos regionales y 12 misiones. Estas pruebas verifican el contenido, sin evaluar de oído la voz instalada.
 - WebKit de Linux comprobó carga, cámara y menús en 1024 × 768, 390 × 844 y 667 × 320. Falta medir la carga inicial, el consumo de memoria y la fluidez en Safari de iPad y teléfono físicos.
 - El primer recorrido de regiones excedió los 12 segundos de espera inicial en el entorno de renderizado por software. Se ampliaron los tiempos de espera de la prueba. Con la ventana a 360 × 260 completó los cuatro reinos, las actividades, los portales y la comprobación de 760 monedas.
+
+## Beta 0.1 · evaluación previa a publicación
+
+Pruebas locales con Playwright. Configurar JUEGO con la URL de aventura3d.html de un servidor HTTP y ejecutar los scripts desde un directorio temporal. Para la matriz de Apple usar MOTOR=webkit con pruebas/beta.py y pruebas/voz_pantalla.py. Para escritorio usar Chromium. Las pruebas que fijan el reloj de simulación comprueban funcionamiento, sin medir fotogramas por segundo.
+
+| Área | Resultado |
+| --- | --- |
+| Perfiles de prueba | Chromium de escritorio a 1366 × 768 y WebKit Linux con perfiles de iPhone 13 y iPad Pro 11. En cada perfil se completaron los 51 ejercicios con saldo inicial cero, incluido error, acierto y repetición en cada ejercicio. |
+| Acceso | Cuatro reinos, seis zonas del Alba, 27 letras, ocho ejercicios de sílabas, ocho de palabras y ocho de frases. Cambiar de capa y seleccionar las cinco insignias no descuenta monedas. |
+| Guardado | El caso de migración incluye una partida anterior con nivel 17, sin monedas y con listas incompletas. Se verifica la selección de la capa y la insignia después de recargar y la separación de la partida clásica al reiniciar. |
+| Encuentros y vestuario | misiones.py terminó con 1 190 monedas, interiores.py completó ocho entradas y salidas y vestuario.py verificó 80 combinaciones. |
+| Controles | joystick.py comprobó 64 combinaciones de dirección, orientación y reposo. |
+| Pantalla y menús | WebKit comprobó los menús desplazables y el lienzo completo en 1024 × 768, 768 × 1024, 390 × 844, 844 × 390 y 667 × 320. |
+| Voz | voz.mjs validó 27 letras, 39 ejemplos, 24 retos y 12 misiones. voz_pantalla.py probó en WebKit la selección de es-MX, el rechazo de una voz inglesa, la velocidad, las pausas y la repetición de cumbre, lago, roca y pico con síntesis simulada. |
+
+**Limitaciones.** WebKit Linux simula perfiles de pantalla y entrada. La pronunciación real depende de las voces instaladas. Queda pendiente probar en Safari de iPhone y iPad físicos el audio, la carga en red móvil, el uso de memoria, la fluidez durante una sesión prolongada y la recuperación al volver de otra aplicación. Los resultados no certifican todos los modelos ni versiones de sistema operativo.

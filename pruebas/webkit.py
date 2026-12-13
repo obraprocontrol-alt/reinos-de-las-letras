@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     errores=[]
     p.on('pageerror',lambda e:errores.append(str(e)))
     p.goto(os.getenv('JUEGO','http://127.0.0.1:8090/aventura3d.html'))
-    p.wait_for_selector('canvas',timeout=35000)
+    p.wait_for_function("document.body.dataset.listo==='si'",timeout=60000)
     p.wait_for_function("""async()=>{
       const {heroe}=await import('./aventura/bosque.js')
       const mundo=heroe.grupo.parent
@@ -23,9 +23,9 @@ with sync_playwright() as pw:
     p.tap('#ajustes')
     p.check('#espacio')
     p.tap('#centrar')
-    for w,h in [(1024,768),(390,844),(667,320)]:
+    for w,h in [(1024,768),(768,1024),(390,844),(844,390),(667,320)]:
         p.set_viewport_size({'width':w,'height':h})
-        for abrir,fin in [('#ajustes','#reset'),('#perfil','#capa'),('#mapa','#senderos'),('#senderos','#reinos')]:
+        for abrir,fin in [('#ajustes','#reset'),('#perfil','[data-equipo=dragon]'),('#mapa','#senderos'),('#senderos','#reinos')]:
             p.tap(abrir)
             p.locator(fin).scroll_into_view_if_needed()
             assert p.evaluate("""selector=>{
