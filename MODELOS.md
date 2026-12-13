@@ -32,3 +32,15 @@ sed -i 's|from"three"|from"./three.js"|g' gltf.js
 
 Copiar los tres archivos resultantes a `aventura/lib/`. No se requiere un
 paso de compilación para desplegar el juego.
+
+## Escenarios y reparto de los cuatro reinos
+
+Los tres paquetes CC0 enlazados arriba proporcionan también los siguientes recursos.
+
+- `Barbarian.glb`, `Skeleton_Mage.glb` y `Skeleton_Warrior.glb` conservan las pistas de animación utilizadas y comparten geometrías entre instancias. Se usó glTF Transform 4 con poda de recursos, remuestreo y deduplicación.
+- `fortaleza.glb` agrupa los edificios `building_castle_blue`, `building_castle_red` y `building_tower_A_blue` del paquete medieval. Las murallas y el arco de dovelas se construyen en el juego para respetar los pasos y accesos.
+- `aventura/lib/clonar.js` contiene la función clone de SkeletonUtils de Three.js bajo la licencia MIT incluida en el proyecto. Permite animar cada copia con su propio esqueleto.
+
+Las mallas de duende, serpiente, murciélago, gólem, escarabajo, escorpión, búho, titán, dragón y palmera son originales. Para regenerarlas, ejecutar `python3 herramientas/criaturas.py` con NumPy. El exportador de mallas compartido está en `herramientas/malla.py`. Para las texturas periódicas de cantera, vetas y hojas usar `python3 herramientas/materiales.py` con NumPy, SciPy y Pillow.
+
+El terreno se genera al cargar con ruido interpolado a tres escalas. Las texturas se comparten por nombre, la vegetación se dibuja en lotes y los personajes lejanos dejan de actualizar su animación. Se mantiene el límite de resolución de sombras de 512 × 512 en equipos multitáctiles. Los recursos nuevos se descargan al iniciar la aventura y el viaje entre reinos no requiere una nueva descarga.

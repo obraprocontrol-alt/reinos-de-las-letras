@@ -1,3 +1,4 @@
+import {textura} from './relieve.js'
 import {arbol} from './arte.js'
 import {sector,altura,distancia,caminos,secundarios,secretos} from './alba.js'
 
@@ -37,20 +38,10 @@ export function paisajeVivo(T,mundo,pieza,lote,obstaculo,formas){
     const x=-60+azar()*99,z=j%2?11+azar()*8:-40+azar()*7
     if(Math.abs(x)<13||distancia(x,z,rutas)<2.2||Math.hypot(x+15,z-10)<4)continue
     const y=altura(x,z),h=2.7+azar()*4.5
-    if(sector(x,z)<2){
-      if(distancia(x,z,secundarios)>2.2){
-        arbol(x,z,h+2,'abeto')
-        obstaculo(x,z,.5)
-      }
-      continue
+    if(distancia(x,z,secundarios)>2.2){
+      arbol(x,z,h+2,j%3?'abeto':'fresno')
+      obstaculo(x,z,sector(x,z)<2?.5:.25)
     }
-    pieza(j%3?0x624630:0xded2b1,x,y+h*.43,z,.26,h,.26,tubo)
-    for(let k=0;k<3;k++){
-      const s=(1-.18*k)*h*.32
-      pieza([0x1d624d,0x327958,0x68a544][k],x,y+h*(.58+k*.21),z,s,s*1.75,s,j%3?cono:roca)
-    }
-    obstaculo(x,z,.25)
-    lote(x,z,1)
   }
 
   // Dos galerías en la ladera conectadas con el recinto de cristales.
@@ -87,11 +78,16 @@ export function paisajeVivo(T,mundo,pieza,lote,obstaculo,formas){
     lote(x,z,3)
   }
   // Puerta central de dos hojas, sin bloqueo de nivel.
+  const mapaMadera=textura('vetas')
   const hojas=[-1,1].map(s=>{
     const g=new T.Group()
     g.position.set(s*1.44,altura(0,-18),-18)
     mundo.add(g)
-    pieza(0x783624,-s*.71,2,0,1.42,4,.22,caja,g)
+    const hoja=pieza(0x96512d,-s*.71,2,0,1.42,4,.22,caja,g)
+    hoja.material.map=mapaMadera
+    hoja.castShadow=hoja.receiveShadow=true
+    pieza(0x552a1f,-s*.71,1.96,.13,.17,3.44,.1,caja,g).rotation.z=-s*.32
+    for(const h of [.55,2.1,3.42])for(const j of [.21,1.18])pieza(0x4a302c,-s*j,h,.23,.07,.07,.06,roca,g)
     for(const h of [.55,2.1,3.42])pieza(0xd49c47,-s*.71,h,.14,1.39,.16,.12,caja,g)
     return g
   })
@@ -100,10 +96,15 @@ export function paisajeVivo(T,mundo,pieza,lote,obstaculo,formas){
   mundo.add(agua)
   const matriz=new T.Matrix4()
   let anterior=0,apertura=0
-  return (x,z,t)=>{
+  return (x,z,t,cam)=>{
     const dt=Math.min(.1,(t-anterior)*.001)
     anterior=t
     const cerca=Math.abs(x)<4&&Math.abs(z+18)<5
+    // Si el portón queda entre la cámara y el jugador, retirar las hojas
+    // mientras se abren. El mecanismo físico conserva su umbral habitual.
+    const f=(-18-z)/(cam.z-z)
+    const oculta=f>0&&f<1&&Math.abs(x+f*(cam.x-x))<1.84
+    for(const hoja of hojas)hoja.visible=!oculta
     apertura+=((cerca?1:0)-apertura)*(1-Math.exp(-9*dt))
     hojas[0].rotation.y=apertura*1.51
     hojas[1].rotation.y=-apertura*1.51

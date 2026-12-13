@@ -1,3 +1,4 @@
+import {acabado} from './relieve.js'
 // Los interiores pertenecen al edificio de origen. Las coordenadas locales
 // mantienen la misma escala para el joystick y la órbita de la cámara.
 export const entradas=[
@@ -54,11 +55,24 @@ export function crearInterior(T){
   const tabla=0x8a5034,azul=0x314967,oro=0xffc452
   const caja=new T.BoxGeometry(),cilindro=new T.CylinderGeometry(1,1,1,10)
   // Una malla por grupo, reutilizada al visitar otra casa.
+  const cantera=new Set([0xe4bf89,0x8c8492,0x8a8996,0x735e54])
+  const madera=new Set([tabla,0xa8744c,0xb37c54,0x58372a,0x773723])
   function conjunto(padre,piezas){
+    // Mantener independientes los materiales para que las vetas no cubran libros ni telas.
+    const lotes=new Map()
+    for(const p of piezas){
+      const nombre=cantera.has(p[0])?'cantera':madera.has(p[0])?'vetas':''
+      if(!lotes.has(nombre))lotes.set(nombre,[])
+      lotes.get(nombre).push(p)
+    }
+    for(const [nombre,partes] of lotes)agrupar(padre,partes,nombre)
+  }
+  function agrupar(padre,piezas,nombre){
     for(const forma of [caja,cilindro]){
       const partes=piezas.filter(p=>(p[7]||caja)===forma)
       if(!partes.length)continue
       const m=new T.InstancedMesh(forma,new T.MeshLambertMaterial(),partes.length)
+      if(nombre)acabado(m.material,nombre,nombre==='vetas'?3:4)
       const matriz=new T.Matrix4()
       partes.forEach(([color,x,y,z,w,h,d],i)=>{
         m.setMatrixAt(i,matriz.makeScale(w,h,d).setPosition(x,y,z))

@@ -295,3 +295,13 @@ Con JUEGO apuntando a aventura3d.html, ejecutar `python pruebas/joystick.py`. En
 ## Continuidad del vestuario
 
 `pruebas/vestuario.py` completó 80 comprobaciones en Chromium con pantalla simulada de 390 × 844. Para cada personaje y capa roja o azul se recorrieron las seis zonas, diez interiores y los cuatro reinos mediante cambios de escena. Se verificó que quedara visible una sola capa del jugador, que conservara su identidad y color y que el avatar siguiera la posición del jugador incluso en las torres.
+
+## Rediseño de escenarios y reparto
+
+Las [nueve capturas de revisión](pruebas/escenarios/) se generaron con `pruebas/escenarios.py` en Chromium con SwiftShader. El script oculta la interfaz y fija el encuadre. Las capturas se guardan en la carpeta desde la que se ejecuta. Para reproducirlas, usar la variable JUEGO con la dirección de aventura3d.html.
+
+- La vista del patio detectó que las hojas cerradas tapaban al jugador desde fuera. Se ocultan cuando atraviesan la línea de visión. Se comprobó de nuevo la vista desde el portón. La textura de la mampostería aparecía también en el agua y se limitó a piezas de arquitectura.
+- Pasaron las 80 comprobaciones de vestuario, las 64 combinaciones del joystick, los gestos simultáneos, la recuperación del zoom y los ajustes de cámara. El recorrido de interiores confirmó las ocho entradas y salidas y el acceso a la biblioteca y la sala de mapas. La prueba de misiones terminó con 1 190 monedas.
+- El catálogo de voz pasó las pruebas de 27 letras, 39 ejemplos, los retos regionales y 12 misiones. Estas pruebas verifican el contenido, sin evaluar de oído la voz instalada.
+- WebKit de Linux comprobó carga, cámara y menús en 1024 × 768, 390 × 844 y 667 × 320. Falta medir la carga inicial, el consumo de memoria y la fluidez en Safari de iPad y teléfono físicos.
+- El primer recorrido de regiones excedió los 12 segundos de espera inicial en el entorno de renderizado por software. Se ampliaron los tiempos de espera de la prueba. Con la ventana a 360 × 260 completó los cuatro reinos, las actividades, los portales y la comprobación de 760 monedas.

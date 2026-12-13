@@ -190,3 +190,11 @@ el progreso, las recompensas ni la versión original de index.html.
 Solo la Aldea del Alba y el Bosque profundo reciben el tratamiento artístico nuevo. Desde la plaza, girar en dirección opuesta al puente permite recorrer el camino empedrado hacia el pozo, las colinas y el lindero del bosque. El mapa conserva seis destinos gratuitos. Las construcciones del sur son exteriores decorativos. Los cinco interiores ya existentes mantienen sus accesos. El personaje animado y su capa acompañan al jugador en todos los reinos e interiores, independientemente del estilo del paisaje.
 
 La revisión debe valorar la escala del personaje, la visibilidad de los senderos, el contraste de las pistas educativas y el rendimiento en Safari para iPad antes de extender el estilo a otras zonas. Fuentes y licencias en MODELOS.md.
+
+## Dirección artística de los cuatro reinos
+
+El protagonista animado de la Aldea del Alba es la referencia aprobada para el nivel de detalle. Conservar su silueta, su ropa, las dos variantes de personaje y la capa equipada al cambiar de destino. La restricción del piloto inicial a dos zonas queda superada por la revisión de los escenarios completos.
+
+La versión de prueba extiende los modelos animados a guías y guardianes. El castillo incorpora una muralla con portón móvil, galería, patio, torres y un palacio. Los arcos de las ruinas, los materiales de interiores, los caminos y las montañas deben mantener la misma escala visual. En los reinos secundarios se conserva la distribución de los encuentros educativos junto al puente. El relieve del fondo queda fuera del recorrido jugable.
+
+Antes de publicar, revisar en teléfono e iPad la lectura de los personajes, el paso por el portón, la cámara en las torres y la fluidez con sombras. El rediseño de escenarios está pendiente de aprobación.

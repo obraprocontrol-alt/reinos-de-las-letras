@@ -1,11 +1,13 @@
+import {clone} from './lib/clonar.js'
+import {acabado,textura} from './relieve.js'
 import * as T from './lib/three.js'
 import {GLTFLoader} from './lib/gltf.js'
-import {altura,sector,barreras,distancia,caminos,secundarios,secretos} from './alba.js'
+import {altura,sector,puntos,barreras,distancia,caminos,secundarios,secretos} from './alba.js'
 import {registrar} from './colision.js'
 
 const loader=new GLTFLoader()
 const raiz=new URL('./modelos/alba/',import.meta.url)
-const cargar=n=>loader.loadAsync(new URL(n+'.glb',raiz).href)
+const cargar=n=>loader.loadAsync(new URL((n==='ciervo'?'../':'')+n+'.glb',raiz).href)
 const bosque=new T.Group()
 const arboles=[],estructuras=[],plantas=[],actores=[]
 const modelos={}
@@ -32,7 +34,7 @@ function preparar(m){
   m.material.metalness=0
 }
 function edificio(nombre,x,z,escala,giro=0,ancho=0,fondo=0,nuevo=false){
-  const obj=modelos.pueblo.scene.getObjectByName(nombre+'_origen').clone()
+  const obj=(modelos.pueblo.scene.getObjectByName(nombre+'_origen')||modelos.fortaleza.scene.getObjectByName(nombre+'_origen')).clone()
   const y=altura(x,z)
   obj.scale.setScalar(escala)
   obj.position.set(x,y-.04,z)
@@ -49,6 +51,12 @@ function edificio(nombre,x,z,escala,giro=0,ancho=0,fondo=0,nuevo=false){
 }
 
 function pueblo(){
+  const palacio=edificio('building_castle_blue',0,-36,5.2,0,9,3)
+  palacio.position.y=6.9
+  for(const x of [-6,6]){
+    const torre=edificio('building_tower_A_blue',x,-33,4.5,0,4,4)
+    torre.position.y=2.25
+  }
   edificio('building_home_A_red',-9,-1,5.6,0,4,3.8)
   edificio('building_home_B_blue',9,-1,5,0,4,3.8)
   edificio('building_blacksmith_blue',-14,1,3.9,0,4,3.8)
@@ -101,6 +109,7 @@ function vegetacion(){
     const original=modelos[nombre].scene.children[0]
     const m=new T.InstancedMesh(original.geometry,original.material,elementos.length)
     preparar(m)
+    acabado(m.material,'hojas',3)
     m.frustumCulled=false
     bosque.add(m)
     especies.push({m,elementos})
@@ -122,7 +131,8 @@ function vegetacion(){
 }
 function pradera(){
   // Cada parcela combina briznas curvadas, helechos y flores silvestres.
-  for(let u=-48;u<15;u+=8)for(let v=-8;v<40;v+=8){
+  for(let u=-48;u<40;u+=8)for(let v=-40;v<40;v+=8){
+    if(v>=16&&u>=16||sector(u+4,v+4)===3)continue
     const pos=[],rgb=[]
     const tono=new T.Color()
     function punto(x,y,z,c,l){
@@ -130,9 +140,11 @@ function pradera(){
       tono.set(c).multiplyScalar(l)
       rgb.push(tono.r,tono.g,tono.b)
     }
-    for(let i=0;i<160;i++){
+    const densidad=v< -8||u>=16?66:160
+    for(let i=0;i<densidad;i++){
       const x=u+azar()*8,z=v+azar()*8
-      if(sector(x,z)>1||Math.abs(x)<12&&z< -2.65||distancia(x,z,rutas)<1.5+azar()*.7)continue
+      if(sector(x,z)===3||Math.abs(x)<12&&z< -2.65&&z> -9.4||distancia(x,z,rutas)<1.5+azar()*.7)continue
+      if(Math.abs(x)<2&&z< -18||Math.hypot(x+26,z+29)<5||Math.hypot(x-26,z+22)<3)continue
       const y=altura(x,z)-.04
       const h=(.14+azar()*.38)*(x< -14?1.5:1)
       const c=azar()<.5?0x9db83a:0x4c922d
@@ -165,31 +177,33 @@ function pradera(){
 }
 
 function personaje(nombre,x,z,s,rol,padre=bosque){
-  const {scene,animations}=modelos[nombre]
+  const {animations,scene:original}=modelos[nombre]
+  const scene=clone(original)
+  scene.name=rol+' '+nombre
   scene.traverse(preparar)
   scene.scale.setScalar(s)
-  scene.position.set(x,altura(x,z),z)
+  scene.position.set(x,padre===bosque?altura(x,z):0,z)
   const mixer=new T.AnimationMixer(scene)
   const clips={}
   for(const clip of animations)clips[clip.name]=mixer.clipAction(clip)
   clips.Idle.play()
   let capa
   scene.traverse(n=>{
-    if(n.isMesh&&n.name.includes('Cape')){
+    if((rol==='héroe'||rol==='heroína')&&n.isMesh&&n.name.includes('Cape')){
       n.material=n.material.clone()
       n.material.map=null
       capa=n.material
     }
   })
   padre.add(scene)
-  actores.push({scene,mixer,clips,rol,capa,x,z,actual:clips.Idle})
+  actores.push({scene,padre,mixer,clips,rol,capa,x,z,actual:clips.Idle})
 }
 function animar(dt,heroe,x,z,velocidad,exterior){
   for(const a of actores){
     const {scene,mixer,clips,rol,capa}=a
     const jugador=rol==='héroe'||rol==='heroína'
     const d=Math.hypot(a.x-x,a.z-z)
-    scene.visible=jugador?(rol==='heroína')===heroe.pelo.visible:exterior&&d<23
+    scene.visible=jugador?(rol==='heroína')===heroe.pelo.visible:(a.padre===bosque?exterior:a.padre.visible)&&d<23
     if(!scene.visible)continue
     let accion=clips.Idle
     if(jugador){
@@ -212,23 +226,22 @@ function animar(dt,heroe,x,z,velocidad,exterior){
 }
 
 export function materialSuelo(geo){
-  const mapa=new T.TextureLoader().load(new URL('suelo.webp',raiz).href)
+  const mapa=textura('suelo')
   mapa.wrapS=mapa.wrapT=T.RepeatWrapping
   mapa.anisotropy=2
   const m=new T.MeshLambertMaterial({vertexColors:true})
   m.onBeforeCompile=shader=>{
     shader.uniforms.grano={value:mapa}
-    shader.vertexShader='varying vec3 terreno;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nterreno=vec3(position.xz,arteLocal);')
-    shader.vertexShader='attribute float arteLocal;\n'+shader.vertexShader
-    shader.fragmentShader='varying vec3 terreno;uniform sampler2D grano;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.vertexShader='varying vec2 terreno;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nterreno=position.xz;')
+    shader.fragmentShader='varying vec2 terreno;uniform sampler2D grano;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 detalle=texture2D(grano,terreno.xy/6.5).rgb;
       float pavimento=smoothstep(0.015,0.30,diffuseColor.r-diffuseColor.g);
       float plaza=smoothstep(-15.,-8.,terreno.x);
       vec3 pasto=mix(vec3(.49,.62,.47),vec3(1.23,1.20,.93),detalle.r);
       vec3 sendero=mix(vec3(.66,.64,.61)+detalle.b*.56,vec3(.38,.34,.30)+detalle.g*.78,plaza);
-      diffuseColor.rgb*=mix(vec3(1.),mix(pasto,sendero,pavimento),terreno.z);
+      diffuseColor.rgb*=mix(pasto,sendero,pavimento);
     `)
   }
   const suelo=new T.Mesh(geo,m)
@@ -236,9 +249,10 @@ export function materialSuelo(geo){
   return suelo
 }
 
-export async function montarArte(mundo,motor,sol,ambiente){
-  const listado=['pueblo','fresno','arce','abeto','Rogue_Hooded','Rogue','Mage','Knight','Skeleton_Minion']
-  await Promise.all(listado.map(async n=>{modelos[n]=await cargar(n)}))
+export async function montarArte(mundos,motor,sol,ambiente){
+  const mundo=mundos[0]
+  const listado=['palma','fortaleza','Barbarian','Skeleton_Mage','Skeleton_Warrior','pueblo','fresno','arce','abeto','Rogue_Hooded','Rogue','Mage','Knight',...bestias.map(b=>b[0])]
+  await Promise.all([...new Set(listado)].map(async n=>{modelos[n]=await cargar(n)}))
   pueblo()
   vegetacion()
   pradera()
@@ -246,7 +260,14 @@ export async function montarArte(mundo,motor,sol,ambiente){
   personaje('Rogue',0,6,1.12,'heroína',mundo.parent)
   personaje('Mage',-7,4,1.05,'guía')
   personaje('Knight',-29,1,1.1,'guía')
-  personaje('Skeleton_Minion',4.75,-1,1.04,'rival')
+  for(const p of puntos.filter(p=>p.tipo==='Misión'&&p.i>1)){
+    personaje(['Barbarian','Mage','Knight','Mage'][p.i-2],p.x,p.z,.97,'guía')
+  }
+  personaje('Skeleton_Warrior',4,-21,1.03,'rival')
+  for(const [i,n] of ['Knight','Mage','Barbarian','Skeleton_Mage'].entries()){
+    personaje(n,0,-12,1.26,'guardián',mundos[i])
+  }
+  const animarBestias=poblar(mundos)
   mundo.add(bosque)
   motor.shadowMap.type=T.PCFShadowMap
   motor.shadowMap.autoUpdate=false
@@ -256,7 +277,7 @@ export async function montarArte(mundo,motor,sol,ambiente){
   sol.shadow.bias=-.00035
   Object.assign(sol.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:68})
   sol.shadow.camera.updateProjectionMatrix()
-  mundo.add(sol.target)
+  mundo.parent.add(sol.target)
   let ultimo=-Infinity,antes=false
   return (x,z,t,dt,heroe,intensidad,local,escena)=>{
     heroe.grupo.visible=false
@@ -275,11 +296,13 @@ export async function montarArte(mundo,motor,sol,ambiente){
     }
     if(local){
       const profundo=T.MathUtils.smoothstep(-x,10,25)
-      escena.fog.color.set(0xffedbe).lerp(neblina,profundo)
-      escena.fog.density=.036+profundo*.017
-      escena.background.set(0x92d5fa).lerp(neblina,profundo)
+      if(mundo.visible&&sector(x,z)<2){
+        escena.fog.color.set(0xffedbe).lerp(neblina,profundo)
+        escena.fog.density=.031+profundo*.017
+        escena.background.set(0x92d5fa).lerp(neblina,profundo)
+      }
       if(t-ultimo>85){
-        const y=altura(x,z)
+        const y=mundo.visible?altura(x,z):0
         sol.target.position.set(x,y,z)
         sol.position.set(x-14,y+24,z+9)
         motor.shadowMap.needsUpdate=true
@@ -287,6 +310,7 @@ export async function montarArte(mundo,motor,sol,ambiente){
       }
     }
     animar(dt,heroe,x,z,intensidad,mundo.visible)
+    animarBestias(x,z,t,dt)
     if(!mundo.visible)return
     aspas.rotation.z=t*.00047
     for(const a of estructuras)a.obj.visible=Math.hypot(a.x-x,a.z-z)<39&&(!a.proxy||a.proxy.instanceMatrix.array[0]!==0)
@@ -304,3 +328,76 @@ export async function montarArte(mundo,motor,sol,ambiente){
   }
 }
 const neblina=new T.Color(0x76a79a)
+
+// Nombre, reino, posición, escala y altura de vuelo.
+const bestias=[
+  ['duende',0,4.75,-1,.86],['ciervo',0,4,-12,1.58],
+  ['serpiente',0,-21,-21,1.17],['murcielago',0,-49,-26,.86,.62],['golem',0,22,-19,1],
+  ['escarabajo',1,4.75,-1,.9],['escorpion',1,4,-12,1.28],
+  ['buho',2,4.75,-1,.88,.3],['titan',2,4,-12,1.48],
+  ['murcielago',3,4.75,-1,.92,.48],['dragon',3,4,-12,1.52,.65]
+]
+function poblar(mundos){
+  const lista=bestias.map(([nombre,i,x,z,s,vuelo=0])=>{
+    const obj=modelos[nombre].scene.clone()
+    obj.traverse(preparar)
+    obj.name='criatura '+nombre
+    obj.scale.setScalar(s)
+    const y=i?0:altura(x,z)
+    obj.position.set(x,y+vuelo,z)
+    mundos[i].add(obj)
+    return {obj,x,y,z,s,vuelo}
+  })
+  for(let i=1;i<=3;i++){
+    const mundo=mundos[i]
+    const acampar=modelos.pueblo.scene.getObjectByName('tent_origen').clone()
+    acampar.scale.setScalar(4)
+    acampar.position.set(-4,0,0)
+    acampar.traverse(preparar)
+    mundo.add(acampar)
+    if(i===1){
+      const palma=modelos.palma.scene.children[0]
+      const oasis=new T.InstancedMesh(palma.geometry,palma.material,14)
+      preparar(oasis)
+      for(let j=0;j<14;j++){
+        const escala=.73+azar()*.59
+        oasis.setMatrixAt(j,base.makeRotationY(azar()*6.28).scale(new T.Vector3(escala,escala,escala)).setPosition((j%2?1:-1)*(7+azar()*3),0,6-j*1.95))
+      }
+      mundo.add(oasis)
+    }
+    if(i===3){
+      const torre=modelos.fortaleza.scene.getObjectByName('building_castle_red_origen').clone()
+      torre.scale.setScalar(7)
+      torre.position.set(0,-.65,-24)
+      torre.traverse(preparar)
+      mundo.add(torre)
+    }
+    for(const nombre of ['abeto','arce','rock_single_C','rock_single_E']){
+      const roca=nombre.startsWith('rock')
+      if(!roca&&(i===1||i===2&&nombre==='arce'))continue
+      const original=roca?modelos.pueblo.scene.getObjectByName(nombre+'_origen').children[0]:modelos[nombre].scene.children[0]
+      const m=new T.InstancedMesh(original.geometry,original.material.clone(),32)
+      preparar(m)
+      if(roca)m.material.color.set([0xffffff,0xffbe7a,0xd9eaff,0xb490dc][i])
+      else m.material.color.set(i===2?0xb3e3fc:0xaa83d4)
+      for(let j=0;j<32;j++){
+        const z=12-j*.96+azar()*1.4
+        const x=(j%2?1:-1)*((roca?6.5:9)+azar()*7)
+        const escala=roca?1.7+azar()*5:.68+azar()*.72
+        m.setMatrixAt(j,base.makeRotationY(azar()*6).scale(new T.Vector3(escala,escala,escala)).setPosition(x,0,z))
+      }
+      mundo.add(m)
+    }
+  }
+  return (x,z,t,dt)=>{
+    for(const {obj,x:a,y,z:b,s,vuelo} of lista){
+      obj.visible=obj.parent.visible&&Math.hypot(x-a,z-b)<28
+      if(!obj.visible)continue
+      const delta=Math.atan2(x-a,z-b)-obj.rotation.y
+      obj.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-3*dt))
+      obj.position.y=y+vuelo*(1+.32*Math.sin(t*.003))
+      obj.scale.y=s*(1+.028*Math.sin(t*.004+a))
+      obj.rotation.z=vuelo*.09*Math.sin(t*.004)
+    }
+  }
+}

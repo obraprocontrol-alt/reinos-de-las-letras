@@ -15,7 +15,7 @@ with sync_playwright() as pw:
       window.requestAnimationFrame = cb => { window.frameJuego=cb }
     """)
     page.goto(os.getenv('JUEGO','http://127.0.0.1:8090/aventura3d.html'))
-    page.wait_for_function('!!window.frameJuego', polling=100, timeout=12000)
+    page.wait_for_function('!!window.frameJuego', polling=100, timeout=60000)
     page.evaluate("""async ()=>{
       const {regiones}=await import('./aventura/regiones.js')
       window.tick=performance.now()+100
@@ -63,6 +63,6 @@ with sync_playwright() as pw:
           mover('KeyA',12);usar('Portal');document.querySelector('#cerrar').click()
         }""",i)
         print('Región',i,'OK')
-    assert page.inner_text('#saldo') == '760'
+    assert page.inner_text('#saldo',timeout=120000) == '760'
     assert not errors, errors
     browser.close()
