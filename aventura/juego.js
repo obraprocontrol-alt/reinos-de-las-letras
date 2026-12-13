@@ -49,6 +49,9 @@ function guardar(){
   document.body.classList.toggle('espacio',jugador.espacio)
   heroe.pelo.visible=jugador.heroina
   heroe.capa.material.color.set(jugador.azul?0x274dea:0xd73643)
+  heroe.equipo=jugador.insignia
+  heroe.recompensas=jugador.hallazgos
+  heroe.cofres=jugador.cofres
   const equipo=insignias.find(([id])=>id===jugador.insignia)
   $('insignia').textContent=equipo?equipo[1]:''
   $('perfil').setAttribute('aria-label','Personaje y recompensas · '+jugador.saldo+' monedas'+(equipo?' · '+equipo[2]:''))
@@ -129,8 +132,8 @@ $('perfil').onclick=()=>{
   <button id="avatar">Cambiar a ${jugador.heroina?'héroe':'heroína'}</button>
   <button id="capa">Usar capa ${jugador.azul?'roja':'azul'}</button>
   <p>Letras superadas · ${Math.min(jugador.nivel,27)} de 27</p>
-  <h3>Insignias de la tienda</h3>
-  <p>Elige un adorno para mostrar junto a tus monedas. Todo es gratis durante la beta.</p>
+  <h3>Equipamiento de la tienda</h3>
+  <p>Equipa un artículo para cambiar la apariencia de tu personaje. Todo es gratis durante la beta.</p>
   ${insignias.map(([id,icono,nombre])=>`<button data-equipo="${id}" aria-pressed="${jugador.insignia===id}">${icono} ${nombre}${jugador.insignia===id?' · Quitar':''}</button>`).join('')}`)
   for(const b of panel.querySelectorAll('[data-equipo]'))b.onclick=()=>{
     jugador.insignia=jugador.insignia===b.dataset.equipo?'':b.dataset.equipo

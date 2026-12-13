@@ -6,7 +6,7 @@ import {altura} from './alba.js'
 const comunes=[],regionales=[]
 const matriz=new T.Matrix4(),contacto=new T.Vector3(),rayo=new T.Ray()
 const ocultos=new Set()
-let region=0,radio=0,anterior=0
+let region=0,radio=0,anterior=0,libreDesde=null
 let baseX=Infinity,baseZ=Infinity
 let proximos=[]
 function cercanos(x,z){
@@ -44,6 +44,7 @@ export function reiniciarOrbita(i){
   baseX=Infinity
   region=i
   radio=0
+  libreDesde=null
 }
 const cero=new T.Matrix4().makeScale(0,0,0)
 const tapando=new Set()
@@ -60,7 +61,7 @@ function barrer(lista,distancia){
     // interpuesta, sin cambiar ni el mapa físico ni las demás instancias.
     if(entrada<2.65){
       tapando.add(o)
-    }else distancia=entrada
+    }else distancia=Math.max(2.65,entrada-.12)
   }
   return distancia
 }
@@ -107,7 +108,12 @@ export function colocar(cam,x,y,z,t){
   const dt=Math.max(0,Math.min(.1,(t-anterior)*.001))
   anterior=t
   // Retraer de inmediato al chocar y recuperar el zoom gradualmente al salir.
-  radio=radio===0?limite:Math.min(limite,radio+(limite-radio)*(1-Math.exp(-9*dt)))
+  // Mantener la distancia durante obstáculos breves al girar; recuperar sin rebotes.
+  if(radio===0||limite<radio){radio=limite;libreDesde=null}
+  else if(limite>radio+.08){
+    if(libreDesde===null)libreDesde=t
+    if(t-libreDesde>220)radio=Math.min(limite,radio+(limite-radio)*(1-Math.exp(-4*dt)))
+  }else{libreDesde=null;radio=Math.min(limite,radio+(limite-radio)*(1-Math.exp(-4*dt)))}
   rayo.at(radio,cam.position)
   cam.lookAt(rayo.origin)
   return cambios

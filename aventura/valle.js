@@ -101,6 +101,7 @@ export function valle(T,mundo,pieza,agrupar,formas){
     if(distancia(x,z,[...caminos,...secretos,...secundarios.slice(2)])<3||Math.hypot(x+26,z-4)<6||Math.hypot(x+15,z-10)<4)continue
     const y=altura(x,z),h=4+azar()*5
     if(sector(x,z)<2){
+      if(sector(x,z)===0)continue
       if(distancia(x,z,secundarios)<2)continue
       arbol(x,z,h+2)
       obstaculo(x,z,.68)
