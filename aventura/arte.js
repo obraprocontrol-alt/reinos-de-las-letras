@@ -88,8 +88,7 @@ export function arbol(x,z,h,tipo){
   const escala=h/(nombre==='abeto'?10:8.4)
   const y=altura(x,z)
   const matriz=new T.Matrix4().makeRotationY(azar()*6.28).scale(new T.Vector3(escala,escala,escala)).setPosition(x,y,z)
-  const proxy=colision(x,y,z,escala*1.05,h*.69,escala*1.05)
-  arboles.push({nombre,matriz,x,z,proxy})
+  arboles.push({nombre,matriz,x,z,proxy:null})
 }
 const especies=[]
 function vegetacion(){
@@ -110,6 +109,14 @@ function vegetacion(){
     const m=new T.InstancedMesh(original.geometry,original.material,elementos.length)
     preparar(m)
     acabado(m.material,'hojas',3)
+    // Usar la extensión real de copa y ramas, no solo el tronco.
+    if(!original.geometry.boundingBox)original.geometry.computeBoundingBox()
+    for(const a of elementos){
+      const caja=original.geometry.boundingBox.clone().applyMatrix4(a.matriz)
+      const centro=caja.getCenter(new T.Vector3())
+      const tam=caja.getSize(new T.Vector3())
+      a.proxy=colision(centro.x,caja.min.y,centro.z,Math.max(.1,tam.x),Math.max(.1,tam.y),Math.max(.1,tam.z))
+    }
     m.frustumCulled=false
     bosque.add(m)
     especies.push({m,elementos})
