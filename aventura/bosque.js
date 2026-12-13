@@ -5,7 +5,7 @@ import {vista} from './camara.js'
 import {cargarFauna} from './fauna.js'
 import {registrar,colocar,reiniciarOrbita} from './colision.js'
 import {valle} from './valle.js'
-import {altura} from './alba.js'
+import {altura,puntos} from './alba.js'
 let actualizar,alba
 import {regiones} from './regiones.js'
 import * as T from './lib/three.js'
@@ -154,6 +154,24 @@ const mundos=regiones.map((r,i)=>{
   escena.add(grupo)
   return grupo
 })
+
+const monedaGeo=new T.CylinderGeometry(.22,.22,.075,20)
+const monedaMat=new T.MeshStandardMaterial({color:0xffd34e,emissive:0xa65a00,emissiveIntensity:.55,metalness:.5,roughness:.35})
+const marcas=[]
+function marca(padre,x,z,y,id,cofre=false){
+  const m=new T.Mesh(monedaGeo,monedaMat)
+  m.position.set(x,y,z);padre.add(m);marcas.push({m,y,id,cofre})
+}
+puntos.forEach((p,i)=>marca(mundos[0],p.x,p.z,altura(p.x,p.z)+(p.tipo==='Descubrir'?1.35:2.6),i))
+mundos.forEach((m,i)=>marca(m,3,2,(i===0?altura(3,2):0)+1.65,i,true))
+function mostrarPremios(t,dentro){
+  for(const {m,y,id,cofre} of marcas){
+    m.visible=!dentro&&!(cofre?heroe.cofres?.[id]:heroe.recompensas?.[id])
+    m.position.y=y+Math.sin(t*.003+id)*.14
+    m.rotation.set(Math.PI/2,t*.002,0,'YXZ')
+  }
+}
+
 const arte=await montarArte(mundos,motor,sol,ambiente)
 const fauna=await cargarFauna(mundos[0])
 document.body.dataset.arte='listo'
@@ -221,5 +239,6 @@ export function dibujar(x,z,dx,dz,t){
     }
   }
   arte(x,z,t,dt,heroe,intensidad,!dentro,escena)
+  mostrarPremios(t,dentro)
   motor.render(escena,cam)
 }
