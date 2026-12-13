@@ -206,3 +206,6 @@ La beta es la aventura 3D. La versión clásica continúa disponible en la raíz
 Los dos personajes y las capas roja y azul están disponibles desde el principio. Los cinco artículos decorativos de la tienda clásica se pueden equipar como insignias junto al saldo, sin descontar monedas. Cambiar de insignia o de capa conserva los logros previos. Se mantiene el guardado local por navegador y dominio, independiente del juego clásico.
 
 La publicación requiere autorización explícita después de revisar las pruebas. La versión de revisión de Vercel debe permanecer separada de producción.
+
+### Música y dedicatoria de la beta
+Cada reino tiene una composición original generada con herramientas/musica.py. La primera interacción activa el audio. En Ajustes se puede desactivar la música y conservar los efectos ambientales. Los ejercicios atenúan la música y silencian el ambiente para facilitar la escucha. La dedicatoria a Harumy y Anthony aparece durante la carga y al final de Ajustes.

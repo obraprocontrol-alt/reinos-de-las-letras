@@ -118,3 +118,4 @@ footer{bottom:max(4%,env(safe-area-inset-bottom))}
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse){
  #pad{transform:translateY(-24px)}
 }
+.dedicatoria{margin:1rem auto 0;max-width:28ch;text-align:center;line-height:1.5;color:#ffe3a2}

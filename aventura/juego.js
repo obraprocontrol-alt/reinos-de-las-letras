@@ -2,7 +2,7 @@ import {entradas,interior,umbral,estancia,dentro,cruzar,salir} from './interiore
 import {enlazarCamara,ajustarSensibilidad,actualizarVista,cancelarCamara,centrar,relativo,orientar} from './camara.js'
 import {puntos,sector,zonas,caminos,secundarios,tesoros,transitable} from './alba.js'
 import {regiones} from './regiones.js'
-import {ambiente,iniciar,efecto} from './audio.js'
+import {ambiente,iniciar,efecto,recorrido,priorizarVoz} from './audio.js'
 import {dibujar,heroe,cambiar} from './bosque.js'
 import {controles,cerrarVoz,lectura,misionOral} from './voz.js'
 import {letras,reto} from './letras.js'
@@ -15,7 +15,7 @@ const insignias=[
   ['armor','🥋','Armadura dorada'],['crown','👑','Corona legendaria'],
   ['dragon','🐉','Dragón compañero']
 ]
-const inicial={insignia:'',sensibilidad:1,hallazgos:[],sonido:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
+const inicial={insignia:'',sensibilidad:1,hallazgos:[],sonido:true,musica:true,cofres:[],victorias:[],avance:[0,0,0,0],saldo:500,nivel:0,ritmo:.95,alto:false,espacio:false,heroina:false,azul:false,comprado:false}
 // Migrar las partidas de la primera aventura sin alterar el juego clásico.
 function cargarPartida(){
   const partida=JSON.parse(JSON.stringify(inicial))
@@ -76,14 +76,16 @@ function abrir(titulo,html){
   parar()
   $('titulo').textContent=titulo
   panel.innerHTML=html
+  priorizarVoz(!!panel.querySelector("#lectura,#pruebaVoz"))
   if(!modal.open) modal.showModal()
   panel.scrollTop=0
 }
 $('cerrar').onclick=()=>modal.close()
-modal.onclose=()=>{if(!modal.open)cerrarVoz()}
+modal.onclose=()=>{if(!modal.open){cerrarVoz();priorizarVoz(false)}}
 $('ajustes').onclick=()=>{
   abrir('Ajustes',`
-   <label><input type="checkbox" id="sonido"> Música y efectos</label>
+   <label><input type="checkbox" id="sonido"> Sonido del juego</label>
+   <label><input type="checkbox" id="musica"> Música de fondo</label>
    <label>Giro de cámara · <output id="factor"></output>
     <input type="range" id="sensibilidad" min=".3" max="2.5" step=".1"></label>
    <button id="centrar">Centrar cámara</button>
@@ -92,7 +94,8 @@ $('ajustes').onclick=()=>{
    <label><input type="checkbox" id="alto"> Alto contraste</label>
    <label><input type="checkbox" id="espacio"> Más espacio entre letras</label>
    <p>Arrastra el círculo para caminar. Pulsa Correr para cambiar de velocidad. Desliza a la derecha del joystick para mirar. Junta o separa dos dedos para ajustar el zoom. Con ratón, arrastra y usa la rueda. Pulsa R para mirar al norte.</p>
-   <button id="reset">Reiniciar progreso</button>`)
+   <button id="reset">Reiniciar progreso</button>
+   <p class="dedicatoria">Para Harumy y Anthony, con todo mi amor.</p>`)
   $('sensibilidad').value=jugador.sensibilidad
   const factor=()=>$('factor').textContent=Math.round(100*jugador.sensibilidad)+' %'
   factor()
@@ -105,11 +108,11 @@ $('ajustes').onclick=()=>{
   $('centrar').onclick=()=>{centrar();modal.close()}
   controles($('pruebaVoz'),[['prueba','Probar voz',['cumbre','lago','roca','pico']]],()=>jugador.ritmo)
   $('ritmo').oninput=e=>{jugador.ritmo=Number(e.target.value);guardar()}
-  for(const id of ['alto','espacio','sonido']){
+  for(const id of ['alto','espacio','sonido','musica']){
     $(id).checked=jugador[id]
     $(id).onchange=e=>{jugador[id]=e.target.checked
       guardar()
-      if(id==='sonido'){ambiente(region,jugador.sonido);iniciar()}}
+      if(id==='sonido'||id==='musica'){ambiente(region,jugador.sonido,jugador.musica);iniciar()}}
   }
   $('reset').onclick=()=>{
     if(confirm('¿Borrar solo el progreso de la aventura 3D?')){
@@ -158,7 +161,7 @@ function viajar(n){
   document.title='Reinos de las Letras · Beta 0.1 · '+region.nombre
   centrar()
   cambiar(n)
-  ambiente(region,jugador.sonido)
+  ambiente(region,jugador.sonido,jugador.musica)
   x=0
   z=6
   parar()
@@ -166,6 +169,7 @@ function viajar(n){
 }
 viajar(0)
 addEventListener('pointerdown',iniciar)
+addEventListener('touchend',iniciar,{passive:true})
 addEventListener('keydown',iniciar)
 function mapa(){
   abrir('Viaje libre',`
@@ -434,6 +438,7 @@ function cuadro(t){
     const frontal=az+pulsa('KeyS','ArrowDown')-pulsa('KeyW','ArrowUp')
     const [dx,dz]=relativo(lateral,frontal)
     const paso=dt*(rapido||pulsa('ShiftLeft','ShiftRight')?6:3)/Math.max(1,Math.hypot(dx,dz))
+    const anteriorX=x,anteriorZ=z
     if(libre(x+dx*paso,z)) x+=dx*paso
     if(libre(x,z+dz*paso)) z+=dz*paso
     const cerca=(a,b,r)=>Math.hypot(x-a,z-b)<r
@@ -448,7 +453,9 @@ function cuadro(t){
     if(encuentro)puerta=null
     if(encuentro)zona=encuentro.tipo
     else if(puerta)zona=puerta.accion
-    const lugar=!indice&&zonas[sector(x,z)]
+    const area=indice?-1:sector(x,z)
+    recorrido(x,z,area,enCasa,x!==anteriorX||z!==anteriorZ,heroe.corriendo)
+    const lugar=!indice&&zonas[area]
     const sitio=enCasa?estancia():lugar?.nombre
     if(sitio&&nombre.textContent!==sitio)nombre.textContent=sitio
     const indicacion=encuentro?encuentro.nombre:puerta?puerta.texto:enCasa?
