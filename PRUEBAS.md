@@ -324,6 +324,8 @@ Pruebas locales con Playwright. Configurar JUEGO con la URL de aventura3d.html d
 
 ### Joystick vertical en teléfono
 
-Se reprodujo la desviación al iniciar el toque 16 puntos a un lado del centro y avanzar casi recto. La componente lateral de la dirección era de 0,33 durante el arrastre. Tras la corrección quedó en cero. En teléfonos verticales de hasta 540 píxeles CSS de ancho, un toque dentro de los 20 puntos centrales establece el origen del gesto. El aro exterior permite avanzar al tocarlo y las diagonales conservan el control analógico.
+Se reprodujo la desviación al iniciar el toque 16 puntos a un lado del centro y avanzar casi recto. La componente lateral de la dirección era de 0,33 durante el arrastre. Tras la corrección quedó en cero. En teléfonos verticales de hasta 540 píxeles CSS de ancho, un toque dentro de los 20 puntos centrales ajusta solo el origen lateral del gesto. El aro exterior permite avanzar al tocarlo y las diagonales conservan el control analógico.
 
 `pruebas/vertical.py` probó 430 × 932 y 430 × 739 a escala 3 con desplazamientos iniciales a ambos lados, avance, diagonal y liberación. Pasó con entrada táctil por CDP en Chromium y con eventos sintéticos en WebKit Linux mediante MOTOR=webkit. La prueba de WebKit no verifica la captura nativa del dedo. Falta comprobar el gesto en el iPhone 15 Pro Max físico.
+
+Se reprodujo una regresión al tocar 16 puntos debajo del centro. La entrada vertical quedaba en cero. Al mantener fijo el centro vertical, el mismo toque mueve al personaje hacia atrás sin desplazamiento lateral. En ambas alturas pasaron el toque inferior, el cambio de avance a retroceso sin soltar, la parada central y la liberación en Chromium y WebKit simulado. También pasaron las 64 combinaciones de joystick.py.

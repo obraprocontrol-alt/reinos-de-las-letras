@@ -377,11 +377,10 @@ pad.onpointerdown=e=>{
   origenX=r.left+r.width/2
   origenY=r.top+r.height/2
   verticalMovil=e.pointerType==='touch'&&matchMedia('(max-width:540px) and (orientation:portrait)').matches
-  // En el centro, medir el gesto desde donde descansa el pulgar.
+  // Compensar solo el apoyo lateral. La mitad inferior siempre permite retroceder.
   // En el aro exterior se conserva el avance inmediato con un toque.
   if(verticalMovil&&Math.hypot(e.clientX-origenX,e.clientY-origenY)<=20){
     origenX=e.clientX
-    origenY=e.clientY
   }
   pad.onpointermove(e)
 }

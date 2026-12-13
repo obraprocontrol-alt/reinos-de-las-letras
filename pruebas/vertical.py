@@ -48,5 +48,16 @@ with sync_playwright() as pw:
             assert gesto('End')[2:]==[0,0]
             assert gesto('Start',15*lado,-32)[2:]==[0,-1]
             assert gesto('End')[2:]==[0,0]
+            # Pulsar la mitad inferior y cambiar de sentido sin levantar el dedo.
+            antes=p.evaluate('mov')
+            atras=gesto('Start',4*lado,16)
+            print('Retroceso',h,atras)
+            assert atras[0]==antes[0] and atras[1]>antes[1] and atras[3]>0
+            assert gesto('Move',4*lado,-34)[2:]==[0,-1]
+            assert gesto('Move',4*lado,0)[2:]==[0,0]
+            assert gesto('Move',4*lado,32)[2:]==[0,1]
+            assert gesto('End')[2:]==[0,0]
+            assert gesto('Start',0,34)[2:]==[0,1]
+            assert gesto('End')[2:]==[0,0]
     print('Vertical OK')
     b.close()
