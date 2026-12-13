@@ -52,12 +52,3 @@ export function reto(i){
   while(opciones.size<3) opciones.add(letras[Math.floor(Math.random()*27)].letra)
   return {palabra,letra,opciones:[...opciones].sort(()=>Math.random()-.5)}
 }
-
-export function hablar(texto,rate){
-  if(!('speechSynthesis' in window)) return
-  speechSynthesis.cancel()
-  const voice=new SpeechSynthesisUtterance(texto)
-  voice.lang='es-MX'
-  voice.rate=Number(rate)
-  speechSynthesis.speak(voice)
-}
