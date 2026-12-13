@@ -115,3 +115,6 @@ footer{bottom:max(4%,env(safe-area-inset-bottom))}
  #mapa small{letter-spacing:.07em}
  #perfil{padding:5px}
 }
+@media (max-width:540px) and (orientation:portrait) and (pointer:coarse){
+ #pad{transform:translateY(-24px)}
+}
