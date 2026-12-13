@@ -40,10 +40,12 @@ function pinza(){
 export function enlazarCamara(superficie){
   superficie.onpointerdown=e=>{
     if(e.button!==0||dedos.size>=2)return
-    superficie.setPointerCapture(e.pointerId)
+    if(e.cancelable)e.preventDefault()
+    try{superficie.setPointerCapture(e.pointerId)}catch{}
     dedos.set(e.pointerId,{x:e.clientX,y:e.clientY})
   }
   superficie.onpointermove=e=>{
+    if(e.cancelable)e.preventDefault()
     const p=dedos.get(e.pointerId)
     if(!p)return
     const anterior=dedos.size===2?pinza():0
@@ -59,6 +61,17 @@ export function enlazarCamara(superficie){
     }
   }
   const soltar=e=>dedos.delete(e.pointerId)
+  const limpiar=()=>dedos.clear()
+  window.addEventListener('pointerup',soltar,true)
+  window.addEventListener('pointercancel',soltar,true)
+  window.addEventListener('blur',limpiar)
+  window.addEventListener('orientationchange',limpiar)
+  document.addEventListener('visibilitychange',limpiar)
+  // Safari puede iniciar el zoom de página antes de entregar pointermove.
+  superficie.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+  document.addEventListener('touchmove',e=>{
+    if(e.touches.length>1&&!document.querySelector('dialog[open]')&&e.cancelable)e.preventDefault()
+  },{passive:false})
   superficie.onpointerup=superficie.onpointercancel=superficie.onlostpointercapture=soltar
   superficie.addEventListener('wheel',e=>{
     e.preventDefault()
@@ -66,7 +79,9 @@ export function enlazarCamara(superficie){
     meta.distancia=limitar(meta.distancia*Math.exp(delta*.0015),3.2,11)
   },{passive:false})
   // Safari también puede emitir gestos nativos para la misma pinza.
-  for(const evento of ['gesturestart','gesturechange']){
-    superficie.addEventListener(evento,e=>e.preventDefault(),{passive:false})
+  for(const evento of ['gesturestart','gesturechange','gestureend']){
+    document.addEventListener(evento,e=>{
+      if(!document.querySelector('dialog[open]')&&e.cancelable)e.preventDefault()
+    },{passive:false})
   }
 }
