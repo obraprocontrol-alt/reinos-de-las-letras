@@ -93,6 +93,7 @@ export function arbol(x,z,h,tipo){
 const especies=[]
 function vegetacion(){
   for(const [x,z,h,n] of [[-6.7,-1.85,8.2,'arce'],[6.8,-1.85,8.6,'fresno'],[-10,5.5,8,'arce'],[11,6,7,'fresno'],[-4.5,12,7,'fresno'],[8,11,9,'arce'],[-30,0,11,'arce'],[-21,-1,12,'abeto']]){
+    if(sector(x,z)===0&&x!==-10&&x!==11)continue
     arbol(x,z,h,n)
     barreras.push([x,z,.73,.73])
   }
@@ -100,7 +101,9 @@ function vegetacion(){
     const x=-51+azar()*64,z=17+azar()*28
     if(distancia(x,z,rutas)<2.8||barreras.some(([a,b,w,d])=>Math.abs(a-x)<w+1.75&&Math.abs(b-z)<d+1.75))continue
     if(sector(x,z)>1||x>-18&&z<36)continue
-    arbol(x,z,6+azar()*8)
+    const h=6+azar()*8
+    if(sector(x,z)===0)continue
+    arbol(x,z,h)
     barreras.push([x,z,.75,.75])
   }
   for(const nombre of ['fresno','arce','abeto']){
