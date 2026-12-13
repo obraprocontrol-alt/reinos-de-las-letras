@@ -186,6 +186,39 @@ function pradera(){
   }
 }
 
+
+// Accesorios visibles en ambos avatares; geometría ligera para móviles.
+function equipoVisual(scene){
+  const grupos={}
+  const caja=new T.BoxGeometry(), esfera=new T.SphereGeometry(1,12,8)
+  function pieza(g,geo,color,x,y,z,w,h,d){
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,metalness:.35,roughness:.5}))
+    m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m
+  }
+  for(const id of ['sword','shield','armor','crown','dragon']){
+    const g=new T.Group();g.visible=false;scene.add(g);grupos[id]=g
+    if(id==='sword'){
+      pieza(g,caja,0xc9e7ff,.48,.88,.12,.09,.83,.055).rotation.z=-.22
+      pieza(g,caja,0xd6a339,.39,.49,.12,.28,.07,.09)
+      pieza(g,caja,0x58371f,.37,.38,.12,.08,.23,.08)
+    }else if(id==='shield'){
+      pieza(g,esfera,0x245db5,-.43,.85,.18,.28,.39,.09)
+      pieza(g,esfera,0xffc64a,-.43,.85,.26,.09,.09,.04)
+    }else if(id==='armor'){
+      pieza(g,caja,0xe4b63d,0,1,.15,.55,.46,.16)
+      for(const s of [-1,1])pieza(g,esfera,0xffd35a,s*.34,1.19,0,.17,.14,.18)
+    }else if(id==='crown'){
+      pieza(g,new T.CylinderGeometry(.23,.22,.12,12,1,true),0xffcc33,0,1.65,0,1,1,1)
+      for(let j=0;j<6;j++){const a=j*Math.PI/3;pieza(g,new T.ConeGeometry(.07,.16,4),0xffcc33,.22*Math.cos(a),1.78,.22*Math.sin(a),1,1,1)}
+    }else{
+      pieza(g,esfera,0x46a45b,.66,1.38,0,.22,.15,.29)
+      pieza(g,esfera,0x64cc75,.66,1.53,.22,.13,.13,.15)
+      for(const s of [-1,1])pieza(g,new T.ConeGeometry(.19,.35,3),0x237b48,.66+s*.22,1.48,0,1,1,.35).rotation.z=s*1.1
+    }
+  }
+  return grupos
+}
+
 function personaje(nombre,x,z,s,rol,padre=bosque){
   const {animations,scene:original}=modelos[nombre]
   const scene=clone(original)
@@ -206,7 +239,8 @@ function personaje(nombre,x,z,s,rol,padre=bosque){
     }
   })
   padre.add(scene)
-  actores.push({scene,padre,mixer,clips,rol,capa,x,z,actual:clips.Idle})
+  const equipo=(rol==='héroe'||rol==='heroína')?equipoVisual(scene):null
+  actores.push({scene,padre,mixer,clips,rol,capa,equipo,x,z,actual:clips.Idle})
 }
 function animar(dt,heroe,x,z,velocidad,exterior){
   for(const a of actores){
@@ -220,6 +254,7 @@ function animar(dt,heroe,x,z,velocidad,exterior){
       scene.position.copy(heroe.grupo.position)
       scene.rotation.y=heroe.grupo.rotation.y+Math.PI
       if(capa)capa.color.copy(heroe.capa.material.color)
+      for(const [id,g] of Object.entries(a.equipo||{}))g.visible=id===heroe.equipo
       if(velocidad>.24)accion=heroe.corriendo?clips.Running_A:clips.Walking_A
     }else{
       const delta=Math.atan2(x-a.x,z-a.z)-scene.rotation.y
