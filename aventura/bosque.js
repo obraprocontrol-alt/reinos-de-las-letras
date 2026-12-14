@@ -1,9 +1,10 @@
+import {montarArte} from './arte.js'
 import {crearInterior,interior} from './interiores.js'
 import {vista} from './camara.js'
 import {cargarFauna} from './fauna.js'
 import {registrar,colocar,reiniciarOrbita} from './colision.js'
 import {valle} from './valle.js'
-import {altura} from './alba.js'
+import {altura,sector} from './alba.js'
 let actualizar,alba
 import {regiones} from './regiones.js'
 import * as T from './lib/three.js'
@@ -13,7 +14,8 @@ const motor=new T.WebGLRenderer({antialias:true})
 document.body.prepend(motor.domElement)
 escena.background=new T.Color(0x99dffc)
 escena.fog=new T.FogExp2(0xc5ebf9,.026)
-escena.add(new T.HemisphereLight(0xfffafa,0x959fae,1.85))
+const ambiente=new T.HemisphereLight(0xfffafa,0x959fae,1.85)
+escena.add(ambiente)
 const sol=new T.DirectionalLight(0xffebbf,2.1)
 sol.position.set(6,12,5)
 escena.add(sol)
@@ -59,6 +61,9 @@ escena.add(estancia3D.sala)
 const oro=0xffbb33, techo=0x434583, piedra=0xd3c5af, madera=0x754125
 const sombra=(x,z,r)=>pieza(0x639744,x,.015,z,r,.025,r*.65,tubo)
 for(let j=0;j<16;j++) pieza(0xb96b37,0,.105,-9+j*.4,3.6,.12,.375)
+const tablas=new T.Group()
+escena.add(tablas)
+agrupar(tablas,-1)
 // Campamento
 pieza(0xe76838,-4,1.45,0,2.2,3,2.2,new T.ConeGeometry(1,1,6))
 pieza(0x533332,-4,.65,1.51,1,1.3,.8)
@@ -196,7 +201,7 @@ function paisaje(i,r){
   pieza(madera,3,.44,2,1.4,.84,.9)
   for(const a of [-.52,.52])pieza(oro,3+a,.46,2,.14,.88,.96)
   pieza(oro,3,.65,2.49,.28,.3,.1)
-  criatura(i,4.75,-1,false,r.color)
+  if(i)criatura(i,4.75,-1,false,r.color)
   criatura(i,4,-12,true,r.color)
 }
 
@@ -272,7 +277,9 @@ const mundos=regiones.map((r,i)=>{
   escena.add(grupo)
   return grupo
 })
-const fauna=cargarFauna(mundos[0])
+const arte=await montarArte(mundos[0],motor,sol,ambiente)
+const fauna=await cargarFauna(mundos[0])
+document.body.dataset.arte='listo'
 let fase=0,intensidad=0,ultimo=0,previoX=0,previoZ=0
 export function cambiar(i){
   reiniciarOrbita(i)
@@ -289,7 +296,8 @@ export function dibujar(x,z,dx,dz,t){
   const dentro=interior.id>=0
   const torre=interior.id===6||interior.id===7
   estancia3D.sala.visible=dentro
-  comunes.visible=!dentro||torre
+  comunes.visible=!alba
+  tablas.visible=!dentro||torre
   mundos[0].visible=alba&&(!dentro||torre)
   if(dentro&&!torre){
     escena.fog.density=.014
@@ -345,5 +353,6 @@ export function dibujar(x,z,dx,dz,t){
       fauna(t,x,z)
     }
   }
+  arte(x,z,t,dt,heroe,intensidad,alba&&!dentro&&sector(x,z)<2,escena)
   motor.render(escena,cam)
 }

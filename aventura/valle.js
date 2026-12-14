@@ -1,3 +1,4 @@
+import {arbol,materialSuelo} from './arte.js'
 import {paisajeVivo} from './entorno.js'
 import {secundarios,zonas,altura,sector,caminos,secretos,distancia,barreras,puntos} from './alba.js'
 
@@ -8,7 +9,7 @@ export function valle(T,mundo,pieza,agrupar,formas){
   let semilla=77
   const azar=()=>((semilla=semilla*16807%2147483647)/2147483647)
   // Terreno triangulado continuo. Colores por vértice, sin texturas remotas.
-  const vertices=[],colores=[]
+  const vertices=[],colores=[],arte=[]
   const tintas=new Map()
   function tinte(x,z){
     const k=x*100+z
@@ -23,18 +24,26 @@ export function valle(T,mundo,pieza,agrupar,formas){
     }
     return tintas.get(k)
   }
-  for(let x=-68;x<46;x++)for(let z=-45;z<20;z++){
-    for(const [a,b] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]){
-      vertices.push(x+a,altura(x+a,z+b)-.025,z+b)
-      const color=tinte(x+a,z+b)
-      colores.push(color.r,color.g,color.b)
+  function terreno(minX,maxX,minZ,maxZ){
+    for(let x=minX;x<maxX;x++)for(let z=minZ;z<maxZ;z++){
+      for(const [a,b] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]){
+        vertices.push(x+a,altura(x+a,z+b)-.025,z+b)
+        const color=tinte(x+a,z+b)
+        arte.push(sector(x+a,z+b)<2?1:0)
+        colores.push(color.r,color.g,color.b)
+      }
     }
   }
+  terreno(-68,46,-45,20)
+  const semillaOriginal=semilla
+  terreno(-51,21,20,47)
+  semilla=semillaOriginal
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colores,3))
   geo.computeVertexNormals()
-  mundo.add(new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true})))
+  geo.setAttribute('arteLocal',new T.Float32BufferAttribute(arte,1))
+  mundo.add(materialSuelo(geo))
   // Agrupar las piezas de cada edificio permite ocultar solo lo que tapa a la heroína.
   function lote(x,z,radio=0){
     const g=new T.Group()
@@ -53,56 +62,16 @@ export function valle(T,mundo,pieza,agrupar,formas){
     pieza(color,x,y+h,z,5.6,1,1.5)
     lote(x,z,2.8)
   }
-  // Aldea de entramado, plaza del mercado y molino.
-  for(const [x,z,h,c] of [[-9,-1,4,0xbc392b],[9,-1,3,0x286880],[-14,1,3,0xc46235],[14,-1,5,0x884356],[-9,11,3,0xbc392b]]){
-    const y=altura(x,z)
-    pieza(0xffdf9f,x,y+h/2-.2,z,4,h+.5,3.6)
-    for(const s of [-1,1]){
-      pieza(c,x+s*1.16,y+h+.8,z,3.15,.35,4.5).rotation.z=-s*.61
-      pieza(roble,x+s*1.85,y+h/2,z+1.83,.24,h,.2)
-      pieza(0xffba42,x+s*1.24,y+1.8,z+1.85,.65,1,.11)
-      pieza(roble,x+s*1.24,y+1.8,z+1.93,.09,1,.1)
-    }
-    pieza(roble,x,y+1,z+1.84,1.1,2,.15)
-    pieza(roble,x,y+h-.2,z+1.84,4,.25,.23)
-    pieza(0xfbcda2,x,y+h+.36,z,2.9,2.9,3.54).rotation.z=.785
-    pieza(pizarra,x+1.32,y+h+1,z-1,.57,2.4,.63)
-    for(const lado of [-1,1]){
-      pieza(roble,x+lado*.7,y+1.12,z+1.92,.17,2.28,.16)
-      pieza(roble,x+lado*.92,y+h-.94,z+1.88,1.89,.16,.13).rotation.z=lado*.61
-      pieza(0x35734a,x+lado*1.32,y+1.16,z+2.07,.74,.32,.4,roca)
-    }
-    pieza(oro,x+.29,y+.98,z+1.97,.08,.08,.08,roca)
-    pieza(roble,x,y+2.28,z+1.95,1.6,.22,.19)
-    pieza(0xfcd171,x,y+2.78,z+2,.19,.29,.17,roca)
-    for(let j=0;j<5;j++)pieza(j%2?c:0xffe0a4,x+(j-2)*.39,y+2.53,z+2.26,.39,.12,1).rotation.x=.29
-    obstaculo(x,z,2,1.9)
-    lote(x,z,2.4)
-  }
-  for(let j=0;j<7;j++){
-    pieza(j%2?0xfff1d1:0xc23943,4+j*.48,2.52,2,.49,.12,2).rotation.x=.19
-    pieza(j%2?0xedbb47:0xe84a37,4+j*.48,.94,2.48,.24,.25,.25,roca)
-  }
-  pieza(roble,5.45,.4,2,3.3,.8,1.1)
-  for(const x of [4,6.9])pieza(roble,x,1.3,2,.13,2.6,.13)
+  // Fachadas GLB. Conservar la huella de las cinco puertas.
+  for(const [x,z] of [[-9,-1],[9,-1],[-14,1],[14,-1],[-9,11]])obstaculo(x,z,2,1.9)
   obstaculo(5.45,2,1.7,.6)
-  lote(5.45,2,1.7)
-  pieza(0xe6c599,-15,3,10,1.9,6,1.9,tubo)
-  pieza(0x90513d,-15,7,10,2.4,3,2.4,cono)
   obstaculo(-15,10,2)
-  lote(-15,10,2)
-  const aspas=new T.Group()
-  aspas.position.set(-15,4.8,12)
-  mundo.add(aspas)
-  for(let j=0;j<4;j++){
-    const a=j*Math.PI/2
-    pieza(0xfff2cd,1.65*Math.cos(a),1.65*Math.sin(a),0,3.2,.51,.16,caja,aspas).rotation.z=a
-  }
   // Hileras de flores, vegetación ribereña y pedregales identifican cada terreno.
   for(let n=0;n<860;n++){
     const x=-57+azar()*94,z=-32+azar()*43,i=sector(x,z)
     if(distancia(x,z,caminos)<2||Math.abs(x)<12&&z< -2&&z> -10)continue
     const y=altura(x,z),s=.08+azar()*.19
+    if(i<2)continue
     pieza([0xfaf3bf,0x86c457,0x51cba6,0x9663bb,0xd7b27c,0x798382][i],x,y+s*.4,z,s,s*1.25,s,i<3?cono:roca)
   }
   for(let j=0;j<17;j++){
@@ -112,8 +81,14 @@ export function valle(T,mundo,pieza,agrupar,formas){
   // Robledal con doseles, troncos huecos y setas que señalan el paso oculto.
   for(let j=0;j<110;j++){
     const x=-39+azar()*27,z=-13+azar()*27
-    if(distancia(x,z,[...caminos,...secretos,...secundarios])<3||Math.hypot(x+26,z-4)<6||Math.hypot(x+15,z-10)<4)continue
+    if(distancia(x,z,[...caminos,...secretos,...secundarios.slice(2)])<3||Math.hypot(x+26,z-4)<6||Math.hypot(x+15,z-10)<4)continue
     const y=altura(x,z),h=4+azar()*5
+    if(sector(x,z)<2){
+      if(distancia(x,z,secundarios)<2)continue
+      arbol(x,z,h+2)
+      obstaculo(x,z,.68)
+      continue
+    }
     pieza(0x50362d,x,y+h/2-.45,z,.68,h+1,.68,tubo)
     for(const s of [-1,1]){
       pieza(roble,x+s*.73,y+h-1,z,.29,3,.32,tubo).rotation.z=-s*.67
@@ -129,8 +104,9 @@ export function valle(T,mundo,pieza,agrupar,formas){
     pieza(j%3?0x498f46:0xb69332,x+.65,y+h+1.12,z,2.1,1.68,2.37,roca)
     obstaculo(x,z,.68)
     lote(x,z,.95)
+
   }
-  for(const [x,z] of [[-21,6],[-32,-1],[-18,9]]){
+  for(const [x,z] of [[-20,8],[-32,-1],[-18,9]]){
     pieza(roble,x,altura(x,z)+.44,z,.66,4,.66,tubo).rotation.z=1.57
     obstaculo(x,z,2,.6)
   }
@@ -251,6 +227,15 @@ export function valle(T,mundo,pieza,agrupar,formas){
   for(const p of puntos){
     const {x,z,i,tipo}=p,y=altura(x,z)
     const color=[0xc53c36,0x26935a,0x268ccb,0xab61da,0xd86f30,0x39458d][i]
+    if(i<2&&tipo!=='Descubrir'){
+      obstaculo(x,z,tipo==='Misión'?.4:.7)
+      if(tipo==='Misión'){
+        pieza(oro,x,y+2.98,z,.16,.51,.16)
+        pieza(oro,x,y+2.57,z,.1,.1,.1,roca)
+        lote(x,z,.81)
+      }
+      continue
+    }
     if(tipo==='Descubrir'){
       pieza(oro,x,y+.6,z,.43,.62,.43,roca)
       pieza(0xffffff,x,y+.71,z+.32,.23,.23,.12).rotation.z=.78
@@ -357,7 +342,7 @@ export function valle(T,mundo,pieza,agrupar,formas){
   return (x,z,t,cambios)=>{
     if(cambios||Math.abs(x-ultimoX)+Math.abs(z-ultimoZ)>.24)recortar(x,z)
     animar(x,z,t)
-    aspas.rotation.z=t*.00045
+
     espuma.visible=x<5&&z<4
     if(espuma.visible){
       motas.forEach(([a,b],j)=>espuma.setMatrixAt(j,burbuja.setPosition(a,6.95+.31*Math.sin(t*.005+j),b)))

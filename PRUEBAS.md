@@ -273,3 +273,17 @@ los bordes derecho e inferior con las barras visibles y ocultas.
 En una comprobación adicional con la API sin sustituir, WebKit Linux
 enumeró cuatro voces en-US y ninguna española. Ajustes mantuvo el aviso
 de falta de voz española incluso después de pulsar Probar voz.
+
+## Piloto de arte del Alba
+
+Con el servidor local activo, establecer JUEGO con la URL de aventura3d.html. Ejecutar las pruebas desde una carpeta temporal para que las capturas de cada ejecución queden separadas.
+
+- `pruebas/arte.py` en Chromium con SwiftShader generó las cuatro vistas de [la comparativa](pruebas/comparativa/). Verifica el molino, las cuatro especies de fauna, los puntos transitables y la ausencia de un segundo avatar clásico en esos puntos. Las vistas se fijan por código de prueba.
+- El recorrido de `alba.py` a intervalos de 0,5 alcanzó 22 961 posiciones desde la plaza frente a las 18 848 anteriores. Llegó a los seis destinos y a los 18 encuentros.
+- `interiores.py` completó las ocho entradas y salidas. `misiones.py` confirmó 1 190 monedas.
+- `regiones.py` completó los encuentros en los cuatro reinos. El renderizado por software agotó el tiempo de 30 segundos al consultar el saldo al final. La repetición sin dibujar los pasos intermedios confirmó el saldo de 760 y los cuatro recorridos.
+- `webkit.py` en WebKit de Linux cargó el mundo y la fauna, aceptó el giro de cámara y comprobó los menús en 1024 × 768, 390 × 844 y 667 × 320. Falta medir tiempos de carga, memoria y fluidez sostenida en Safari de iPad físico. Los controles táctiles usan mapas de sombra de 512 × 512, con actualización limitada a una cada 85 ms.
+
+Para la revisión manual, alternar ambos personajes y la capa, recorrer los senderos del sur hacia el molino, girar la cámara junto a los troncos y regresar del castillo a la plaza. Confirmar el guardado al recargar.
+
+El recorrido visual de las seis zonas terminó sin errores de página. En `camara.py`, el punto inicial estaba a la misma distancia de las nuevas fachadas a ambos lados del camino. Se desplazó el punto de prueba de z=5 a z=4,5 para medir la recuperación gradual del zoom al girar. La distancia pasó de 3,39 a 3,53 en el primer intervalo de 16 ms. Pasaron también el joystick simultáneo con giro, la pinza, la cancelación, la vuelta completa, la rueda, el centrado, la persistencia de sensibilidad y el desplazamiento del menú.

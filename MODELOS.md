@@ -1,30 +1,16 @@
 # Modelos y dependencias de la aventura
 
-## Evaluación de GLB
+## Piloto de la Aldea y del Bosque profundo
 
-Se incorporan dos modelos originales para comparar la carga de mallas GLB
-con la generación en Three.js. No se han importado diseños, texturas ni
-animaciones de terceros. El código fuente geométrico está en
-`herramientas/fauna.py`. Desde la raíz, ejecutar `python3 herramientas/fauna.py`
-para regenerarlos. Solo requiere la biblioteca estándar.
+Kay Lousberg publicó las siguientes colecciones KayKit bajo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), que permite adaptación y uso comercial. Los avisos originales se guardan junto a los GLB en `aventura/modelos/alba/`.
 
-| Archivo | Tamaño en bytes | Uso |
-| --- | ---: | --- |
-| aventura/modelos/zorro.glb | 11 528 | Aldea y caminos |
-| aventura/modelos/ciervo.glb | 12 548 | Laderas y lindes |
+- [Character-Pack-Adventures 1.0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47)
+- [Character-Pack-Skeletons 1.0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54)
+- [Medieval-Hexagon-Pack 1.0](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/84fa4e91af6a88989be7c99e0891cede11f2ca38)
 
-Son mallas indexadas con color por vértice, un material por animal y sin
-texturas, esqueletos ni descodificadores adicionales. La carga se difiere
-hasta el primer fotograma y las tres copias de cada especie comparten la
-geometría. Un fallo de fauna no impide iniciar la aventura. Se ocultan a más
-de 29 unidades. Su animación es un desplazamiento ambiental sencillo.
+Los cuatro aventureros y el esqueleto usan las mallas y animaciones de los dos paquetes de personajes. Con glTF Transform 4 se eliminaron accesorios y clips sin uso, se remuestrearon las pistas y se deduplicaron recursos. El paquete medieval aporta edificios, mercado, rocas y objetos reunidos en `pueblo.glb` con recursos compartidos. Todos se sirven localmente.
 
-Se recomienda conservar las mallas procedurales para el terreno, edificios
-y personajes personalizables. Para futuros GLB externos se debe documentar
-autor, enlace, versión, permisos comerciales y de modificación, y cualquier
-atribución necesaria antes de incorporarlos. Los dos GLB actuales no dependen
-de licencias de bancos de modelos. Este análisis no concede licencias sobre
-el resto del repositorio.
+Los árboles y el mapa de textura del suelo son originales. Se regeneran con `python3 herramientas/arboleda.py` con NumPy, SciPy y Pillow. Para el zorro, ciervo, lobo y rata se usa `python3 herramientas/fauna.py` con la biblioteca estándar. Las mallas de fauna se cargan una vez por especie. Se clona la geometría para animar las patas, el hocico y la cola de cada ejemplar del piloto. Se descartan a más de 29 unidades del jugador.
 
 ## Distribución de Three.js
 
